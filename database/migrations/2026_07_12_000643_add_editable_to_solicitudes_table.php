@@ -11,6 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (! Schema::hasTable('solicitudes')) {
+            return;
+        }
+
         Schema::table('solicitudes', function (Blueprint $table) {
 
             $table->boolean('editable')
@@ -22,10 +26,10 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('solicitudes', function (Blueprint $table) {
-
-            $table->dropColumn('editable');
-
-        });
+        if (Schema::hasColumn('solicitudes', 'editable')) {
+            Schema::table('solicitudes', function (Blueprint $table) {
+                $table->dropColumn('editable');
+            });
+        }
     }
 };

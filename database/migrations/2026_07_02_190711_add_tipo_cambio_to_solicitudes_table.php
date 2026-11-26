@@ -11,6 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (! Schema::hasTable('solicitudes')) {
+            return;
+        }
+
         Schema::table('solicitudes', function (Blueprint $table) {
             $table->decimal('tipo_cambio', 10, 5)->nullable();
         });
@@ -21,8 +25,10 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('solicitudes', function (Blueprint $table) {
-            //
-        });
+        if (Schema::hasColumn('solicitudes', 'tipo_cambio')) {
+            Schema::table('solicitudes', function (Blueprint $table) {
+                $table->dropColumn('tipo_cambio');
+            });
+        }
     }
 };

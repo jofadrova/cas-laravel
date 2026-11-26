@@ -16,13 +16,25 @@ return new class extends Migration
             $table->date('fecha_envio')->nullable()->after('destinatario');
         });
 
-        DB::table('envios_mensuales as em')
+        $envios = DB::table('envios_mensuales as em')
             ->join('lotes_mensuales as lm', 'lm.id', '=', 'em.lote_mensual_id')
-            ->update([
-                'em.mes' => DB::raw('lm.mes'),
-                'em.gestion' => DB::raw('lm.gestion'),
-                'em.tipo_cambio' => DB::raw('lm.tipo_cambio'),
+            ->get([
+                'em.id as envio_id',
+                'lm.id as lote_id',
+                'lm.mes',
+                'lm.gestion',
+                'lm.tipo_cambio',
             ]);
+
+        foreach ($envios as $envio) {
+            DB::table('envios_mensuales')
+                ->where('id', $envio->envio_id)
+                ->update([
+                    'mes' => $envio->mes,
+                    'gestion' => $envio->gestion,
+                    'tipo_cambio' => $envio->tipo_cambio,
+                ]);
+        }
 
         Schema::table('envios_mensuales', function (Blueprint $table) {
             $table->unique(
@@ -40,11 +52,11 @@ return new class extends Migration
                 ->restrictOnDelete();
         });
 
-        DB::statement(
-            'UPDATE lotes_mensuales lm '
-            .'INNER JOIN envios_mensuales em ON em.lote_mensual_id = lm.id '
-            .'SET lm.envio_mensual_id = em.id'
-        );
+        foreach ($envios as $envio) {
+            DB::table('lotes_mensuales')
+                ->where('id', $envio->lote_id)
+                ->update(['envio_mensual_id' => $envio->envio_id]);
+        }
 
         Schema::table('envios_mensuales', function (Blueprint $table) {
             $table->dropForeign(['lote_mensual_id']);
@@ -63,11 +75,15 @@ return new class extends Migration
                 ->restrictOnDelete();
         });
 
-        DB::statement(
-            'UPDATE envios_mensuales em '
-            .'INNER JOIN lotes_mensuales lm ON lm.envio_mensual_id = em.id '
-            .'SET em.lote_mensual_id = lm.id'
-        );
+        $lotes = DB::table('lotes_mensuales')
+            ->whereNotNull('envio_mensual_id')
+            ->get(['id', 'envio_mensual_id']);
+
+        foreach ($lotes as $lote) {
+            DB::table('envios_mensuales')
+                ->where('id', $lote->envio_mensual_id)
+                ->update(['lote_mensual_id' => $lote->id]);
+        }
 
         Schema::table('envios_mensuales', function (Blueprint $table) {
             $table->unique('lote_mensual_id', 'envios_mensuales_lote_unique');

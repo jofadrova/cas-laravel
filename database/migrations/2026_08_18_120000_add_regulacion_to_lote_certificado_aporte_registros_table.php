@@ -18,6 +18,12 @@ return new class extends Migration
                 ->after('tasa_regulacion');
         });
 
+        // Estas tablas pertenecen al esquema legacy y no existen en bases
+        // aisladas (por ejemplo, SQLite en memoria durante las pruebas).
+        if (! Schema::hasTable('socio_institucion') || ! Schema::hasTable('socios')) {
+            return;
+        }
+
         $papeletaNormalizada = <<<'SQL'
 COALESCE(
     NULLIF(TRIM(LEADING '0' FROM TRIM(CAST(si.papeleta AS CHAR))), ''),

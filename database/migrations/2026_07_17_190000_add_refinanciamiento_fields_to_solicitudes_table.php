@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (! Schema::hasTable('solicitudes')) {
+            return;
+        }
+
         Schema::table('solicitudes', function (Blueprint $table) {
             $table->boolean('refinanciado')->default(false);
             $table->unsignedBigInteger('id_solicitud_origen')->nullable()->index();
@@ -18,6 +22,10 @@ return new class extends Migration
 
     public function down(): void
     {
+        if (! Schema::hasTable('solicitudes')) {
+            return;
+        }
+
         Schema::table('solicitudes', function (Blueprint $table) {
             $table->dropIndex(['id_solicitud_origen']);
             $table->dropColumn([

@@ -89,7 +89,10 @@ class EnvioMensual extends Model
 
     public function getCodigoPeriodoAttribute(): string
     {
-        return sprintf('%04d-%02d', $this->gestion, $this->mes);
+        $gestion = $this->gestion ?? $this->loteMensual?->gestion;
+        $mes = $this->mes ?? $this->loteMensual?->mes;
+
+        return sprintf('%04d-%02d', $gestion, $mes);
     }
 
     public function getClaseEstadoAttribute(): string

@@ -11,9 +11,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-       Schema::table('solicitudes', function (Blueprint $table) {
-                $table->date('fecha_deposito')->nullable();
-            });
+        if (! Schema::hasTable('solicitudes')) {
+            return;
+        }
+
+        Schema::table('solicitudes', function (Blueprint $table) {
+            $table->date('fecha_deposito')->nullable();
+        });
     }
 
     /**
@@ -21,8 +25,10 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('solicitudes', function (Blueprint $table) {
-            //
-        });
+        if (Schema::hasColumn('solicitudes', 'fecha_deposito')) {
+            Schema::table('solicitudes', function (Blueprint $table) {
+                $table->dropColumn('fecha_deposito');
+            });
+        }
     }
 };
