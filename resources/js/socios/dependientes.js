@@ -24,14 +24,6 @@ export function iniciarDependientes() {
                 .getElementById("dep_porcentaje")
                 .value.trim();
 
-            if (!nombres || !ci || !parentesco || !porcentaje) {
-                mostrarMensajeDependiente(
-                    "Debe completar todos los campos obligatorios.",
-                    "danger",
-                );
-                return;
-            }
-
             agregarFilaDependiente({
                 nombres,
                 paterno,
@@ -145,7 +137,7 @@ export function iniciarDependientes() {
         document.getElementById("totalPorcentaje").textContent = total + " %";
     }
 
-    document.addEventListener("click", function (e) {
+    document.body.addEventListener("click", function (e) {
         const boton = e.target.closest(".btnEliminarDependiente");
         if (!boton) return;
         boton.closest("tr").remove();

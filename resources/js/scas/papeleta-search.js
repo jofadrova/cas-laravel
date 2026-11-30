@@ -2,6 +2,8 @@ class PapeletaSearch {
 
     constructor(container) {
 
+        if (container.papeletaSearch) return container.papeletaSearch;
+        container.papeletaSearch = this;
         this.container = container;
 
         this.input = container.querySelector('.scas-papeleta-input');
@@ -23,7 +25,7 @@ class PapeletaSearch {
     eventos() {
 
         // Buscar mientras escribe
-        this.input.addEventListener('keyup', (e) => {
+        this.input.addEventListener('input', (e) => {
 
             // Ignorar teclas de navegación
             if ([
@@ -41,6 +43,7 @@ class PapeletaSearch {
             if (this.hidden.value !== '') {
                 this.hidden.value = '';
                 this.nombre.innerHTML = '';
+                this.container.dispatchEvent(new CustomEvent('scas:cleared', { bubbles: true }));
             }
 
             if (texto.length < 2) {
@@ -134,7 +137,7 @@ class PapeletaSearch {
 
             const datos = await response.json();
             this.cache[texto] = datos;
-            this.render(datos);
+            if (this.container.isConnected && this.input.value.trim() === texto) this.render(datos);
 
         } catch (error) {
             console.error(error);
@@ -195,7 +198,7 @@ class PapeletaSearch {
 
         this.hidden.value = socio.id;
         this.input.value = socio.papeleta;
-        this.nombre.innerHTML = socio.nombre;
+        this.nombre.textContent = socio.nombre;
         this.ocultar();
         this.input.blur();
 
@@ -223,7 +226,7 @@ class PapeletaSearch {
 
             const socio = await response.json();
 
-            if (socio) {
+            if (socio && this.container.isConnected && String(socio.id) === this.hidden.value) {
                 this.seleccionar(socio);
             }
 
@@ -264,7 +267,7 @@ class PapeletaSearch {
     }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('livewire:navigated', () => {
     document
         .querySelectorAll('.scas-papeleta')
         .forEach(container => {

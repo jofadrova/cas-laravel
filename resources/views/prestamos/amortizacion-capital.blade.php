@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-validation-errors />
     <x-slot name="header">Amortización de Capital</x-slot>
 
     @php
@@ -73,7 +74,7 @@
         </div>
     </div>
 
-    <form id="formAmortizacionCapital" method="POST"
+<form data-process-busy="Aplicando amortización…" data-process-confirmation="custom" id="formAmortizacionCapital" method="POST"
         action="{{ route('prestamos.amortizacion-capital.store', $prestamo) }}"
         novalidate
         data-es-dolares="{{ $esPrestamoDolares ? '1' : '0' }}"
@@ -150,7 +151,7 @@
                         </label>
                         <div class="input-group">
                             <span class="input-group-text">Bs</span>
-                            <input type="number" step="0.01"
+                            <input type="number"
                                 class="form-control text-end @error('monto_efectivo') is-invalid @enderror"
                                 id="montoEfectivoAmortizacion" name="monto_efectivo"
                                 value="{{ old('monto_efectivo') }}" placeholder="0.00">
@@ -163,7 +164,7 @@
                     @if($esPrestamoDolares)
                         <div class="col-md-4">
                             <label for="tipoCambioAmortizacion" class="form-label">Tipo de cambio</label>
-                            <input type="number" step="0.00001"
+                            <input type="number"
                                 class="form-control text-end @error('tipo_cambio') is-invalid @enderror"
                                 id="tipoCambioAmortizacion" name="tipo_cambio"
                                 value="{{ old('tipo_cambio', number_format($prestamo->tipo_cambio, 5, '.', '')) }}">
@@ -235,7 +236,7 @@
             </div>
 
             <div class="card-footer d-flex justify-content-end gap-2">
-                <a href="{{ route('prestamos.index') }}" class="btn btn-secondary">
+                <a wire:navigate href="{{ route('prestamos.index') }}" class="btn btn-secondary">
                     <i class="bi bi-x-circle me-1"></i>Cancelar
                 </a>
                 <button type="button" class="btn btn-outline-primary" id="btnSimularAmortizacion">

@@ -5,9 +5,10 @@ import Chart from "chart.js/auto";
 window.bootstrap = bootstrap;
 window.Chart = Chart;
 
-import Alpine from "alpinejs";
+import { Livewire, Alpine } from "../../vendor/livewire/livewire/dist/livewire.esm";
 
 import "bootstrap/dist/css/bootstrap.min.css";
+import "bootstrap-icons/font/bootstrap-icons.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 
 import "./usuarios";
@@ -19,6 +20,9 @@ import "./scas/papeleta-search.js";
 import "./prestamos/form";
 import "./scas/notifier";
 import "./scas/confirmacion";
+import "./scas/procesos";
+import "./scas/formato-formularios";
+import "./contabilidad/formularios";
 
 import { initDashboard } from "./dashboard";
 import { iniciarPagos } from './pagos/index';
@@ -30,11 +34,10 @@ import { iniciarDetallePrestamo } from './prestamos/detalleModal';
 import { iniciarProyeccionPrestamo } from './prestamos/proyeccion';
 
 import PrestamoGarantes from './prestamos/PrestamoGarantes';
-if (document.getElementById('cardNuevosGarantes')) {
-    new PrestamoGarantes();
-}
 
-document.addEventListener('DOMContentLoaded', () => {
+
+document.addEventListener('livewire:navigated', () => {
+    if (document.getElementById('cardNuevosGarantes')) new PrestamoGarantes();
     iniciarPagos();
     iniciarAmortizacionCapital();
     iniciarRefinanciamiento();
@@ -47,4 +50,12 @@ document.addEventListener('DOMContentLoaded', () => {
 window.initDashboard = initDashboard;
 window.Alpine = Alpine;
 
-Alpine.start();
+document.addEventListener('livewire:navigating', () => {
+    Object.values(Chart.instances).forEach(chart => chart.destroy());
+    document.querySelectorAll('.modal, .offcanvas, [data-bs-toggle]').forEach(element => {
+        [bootstrap.Modal, bootstrap.Offcanvas, bootstrap.Tooltip, bootstrap.Popover, bootstrap.Dropdown]
+            .forEach(component => component.getInstance(element)?.dispose());
+    });
+});
+
+Livewire.start();

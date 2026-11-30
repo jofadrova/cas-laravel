@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-validation-errors />
     <x-slot name="header">Gestión de Roles</x-slot>
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show">
@@ -71,7 +72,7 @@
 <div class="modal fade" id="modalRol" tabindex="-1" data-bs-backdrop="static">
     <div class="modal-dialog">
         <div class="modal-content">
-            <form method="POST" action="{{ route('roles.store') }}">
+<form data-process-busy="Registrar rol…" data-confirm-title="Registrar rol" data-confirm-message="Se registrará un nuevo rol en el sistema." novalidate method="POST" action="{{ route('roles.store') }}">
                 @csrf
                 <div class="modal-header bg-success text-white">
                     <h5 class="modal-title">
@@ -81,12 +82,12 @@
                 <div class="modal-body">
                     <div class="mb-3">
                         <label class="form-label">Nombre del Rol</label>
-                        <input type="text" name="name" class="form-control" required>
+                        <input type="text" name="name" class="form-control">
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-success">Guardar</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1" aria-hidden="true"></i> Cancelar</button>
+                    <button type="submit" class="btn btn-success"><i class="bi bi-save me-1" aria-hidden="true"></i> Guardar</button>
                 </div>
             </form>
         </div>
@@ -96,7 +97,7 @@
 <div class="modal fade" id="modalEditarRol" tabindex="-1" data-bs-backdrop="static">
     <div class="modal-dialog">
         <div class="modal-content">
-            <form method="POST" id="formEditarRol">
+<form data-process-busy="Actualizar rol…" data-confirm-title="Actualizar rol" data-confirm-message="Se actualizará el nombre del rol seleccionado." novalidate method="POST" id="formEditarRol">
                 @csrf
                 @method('PUT')
                 <div class="modal-header bg-warning">
@@ -108,12 +109,12 @@
                 <div class="modal-body">
                     <div class="mb-3">
                         <label class="form-label">Nombre del Rol</label>
-                        <input type="text" id="edit_name" name="name" class="form-control" required>
+                        <input type="text" id="edit_name" name="name" class="form-control">
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-warning">Actualizar</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1" aria-hidden="true"></i> Cancelar</button>
+                    <button type="submit" class="btn btn-warning"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i> Actualizar</button>
                 </div>
             </form>
         </div>
@@ -122,7 +123,7 @@
 <div class="modal fade" id="modalUsuariosRol" tabindex="-1" data-bs-backdrop="static">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
-            <form method="POST" id="formUsuariosRol">
+<form data-process-busy="Asignar usuarios…" data-confirm-title="Asignar usuarios" data-confirm-message="Se reemplazará la lista de usuarios asignados a este rol por la selección actual." novalidate method="POST" id="formUsuariosRol">
                 @csrf
                 <div class="modal-header bg-info text-white">
                     <h5 class="modal-title">
@@ -139,8 +140,8 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"> Cancelar </button>
-                    <button type="submit" class="btn btn-info">Guardar</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1" aria-hidden="true"></i>  Cancelar </button>
+                    <button type="submit" class="btn btn-info"><i class="bi bi-save me-1" aria-hidden="true"></i> Guardar</button>
                 </div>
             </form>
         </div>
@@ -150,7 +151,7 @@
 <div class="modal fade" id="modalPermisosRol" tabindex="-1" data-bs-backdrop="static">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
-            <form method="POST" id="formPermisosRol">
+<form data-process-busy="Asignar permisos…" data-confirm-title="Asignar permisos" data-confirm-message="Se reemplazarán los permisos del rol por la selección actual. Esto modifica el acceso de sus usuarios." novalidate method="POST" id="formPermisosRol">
                 @csrf
                 <div class="modal-header bg-secondary text-white">
                     <h5 class="modal-title">
@@ -166,8 +167,8 @@
                     <div id="listaPermisos"></div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-success">Guardar</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1" aria-hidden="true"></i> Cancelar</button>
+                    <button type="submit" class="btn btn-success"><i class="bi bi-save me-1" aria-hidden="true"></i> Guardar</button>
                 </div>
             </form>
         </div>

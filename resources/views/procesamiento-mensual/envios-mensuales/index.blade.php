@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-validation-errors />
     <x-slot name="header">Envíos mensuales</x-slot>
 
     <div class="container-fluid py-4">
@@ -11,7 +12,7 @@
 
         <div class="card border-0 shadow-sm rounded-4 mb-4">
             <div class="card-body">
-                <form method="GET" action="{{ route('procesamiento-mensual.envios-mensuales.index') }}">
+<form data-process-busy="Consultando información…" data-process-confirmation="query" novalidate method="GET" action="{{ route('procesamiento-mensual.envios-mensuales.index') }}">
                     <div class="row g-3 align-items-end">
                         <div class="col-md-3">
                             <label for="gestion" class="form-label">Gestión</label>
@@ -28,8 +29,8 @@
                         </div>
                         <div class="col-md-6 d-flex gap-2">
                             <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i>Buscar</button>
-                            <a href="{{ route('procesamiento-mensual.envios-mensuales.index') }}" class="btn btn-outline-secondary">Limpiar</a>
-                            <a href="{{ route('procesamiento-mensual.envios-mensuales.create') }}" class="btn btn-success ms-auto"><i class="bi bi-plus-circle me-1"></i>Nuevo lote de envío</a>
+                            <a wire:navigate href="{{ route('procesamiento-mensual.envios-mensuales.index') }}" class="btn btn-outline-secondary"><i class="bi bi-eraser me-1" aria-hidden="true"></i> Limpiar</a>
+                            <a wire:navigate href="{{ route('procesamiento-mensual.envios-mensuales.create') }}" class="btn btn-success ms-auto"><i class="bi bi-plus-circle me-1"></i>Nuevo lote de envío</a>
                         </div>
                     </div>
                 </form>
@@ -54,7 +55,7 @@
                                 <td><span class="badge {{ $envio->clase_estado }}">{{ $envio->estado }}</span></td>
                                 <td>{{ $envio->creador?->name ?? 'Sin identificar' }}</td>
                                 <td class="text-end">
-                                    <a class="btn btn-outline-primary btn-sm" href="{{ route('procesamiento-mensual.envios-mensuales.show', $envio) }}"><i class="bi bi-folder2-open me-1"></i>Gestionar</a>
+                                    <a wire:navigate class="btn btn-outline-primary btn-sm" href="{{ route('procesamiento-mensual.envios-mensuales.show', $envio) }}"><i class="bi bi-folder2-open me-1"></i>Gestionar</a>
                                 </td>
                             </tr>
                         @empty

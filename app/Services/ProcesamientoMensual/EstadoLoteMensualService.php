@@ -90,15 +90,15 @@ class EstadoLoteMensualService
         $prestamosPendientes = DB::table('lote_prestamo_procesamientos')
             ->where('lote_mensual_id', $loteId)
             ->where('cantidad_pagos', '>', 0)
-            ->where('estado_contable', self::ESTADO_CONTABLE_PENDIENTE)
+            ->whereIn('estado_contable', [self::ESTADO_CONTABLE_PENDIENTE, 'CONTABILIZADO', 'REVERTIDO'])
             ->exists();
         $fvsPendiente = DB::table('lote_fvs_procesamientos')
             ->where('lote_mensual_id', $loteId)
-            ->where('estado_contable', self::ESTADO_CONTABLE_PENDIENTE)
+            ->whereIn('estado_contable', [self::ESTADO_CONTABLE_PENDIENTE, 'CONTABILIZADO', 'REVERTIDO'])
             ->exists();
         $certificadosPendientes = DB::table('lote_certificado_aporte_procesamientos')
             ->where('lote_mensual_id', $loteId)
-            ->where('estado_contable', self::ESTADO_CONTABLE_PENDIENTE)
+            ->whereIn('estado_contable', [self::ESTADO_CONTABLE_PENDIENTE, 'CONTABILIZADO', 'REVERTIDO'])
             ->exists();
 
         return $prestamosPendientes && $fvsPendiente && $certificadosPendientes;

@@ -58,7 +58,7 @@
             </div>
 
             <div class="d-flex flex-wrap gap-2">
-                <form
+<form data-process-busy="Comparar préstamos…" data-confirm-title="Comparar préstamos" data-confirm-message="Se recalculará la comparación de préstamos con los archivos incorporados al lote." novalidate
                     id="formRecompararPrestamos"
                     method="POST"
                     action="{{ route('procesamiento-mensual.lotes.archivos.prestamos.conciliacion.comparar', $lote) }}"
@@ -256,7 +256,7 @@
 
         <div class="card border-0 shadow-sm rounded-4">
             <div class="card-header bg-white py-3">
-                <form method="GET" class="row g-2 align-items-end">
+<form data-process-busy="Consultando información…" data-process-confirmation="query" novalidate method="GET" class="row g-2 align-items-end">
                     <div class="col-md-6 col-xl-3">
                         <label for="clasificacion" class="form-label fw-semibold">
                             Clasificación
@@ -780,7 +780,7 @@
                             Cancelar
                         </button>
 
-                        <form
+<form data-process-confirmation="custom" data-process-busy="Consolidar pago mensual…" novalidate
                             id="formPagoMensual"
                             method="POST"
                             action="{{ route('procesamiento-mensual.lotes.archivos.prestamos.conciliacion.pagar', $lote) }}"
@@ -887,7 +887,9 @@
 
     @push('scripts')
         <script>
-            document.addEventListener('DOMContentLoaded', function () {
+(() => {
+const onPageReady = callback => document.addEventListener('livewire:navigated', callback, { once: true });
+onPageReady( function () {
                 const formulario = document.getElementById('formRecompararPrestamos');
                 const boton = document.getElementById('btnRecompararPrestamos');
                 const overlay = document.getElementById('overlayComparandoPrestamos');
@@ -984,6 +986,8 @@
                     }
                 });
             });
-        </script>
+        
+})();
+</script>
     @endpush
 </x-app-layout>

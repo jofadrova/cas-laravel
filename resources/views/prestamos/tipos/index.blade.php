@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-validation-errors />
     <x-slot name="header">Tipos de Préstamo</x-slot>
      @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show">
@@ -7,7 +8,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
-    <form method="GET">
+<form data-process-busy="Consultando información…" data-process-confirmation="query" novalidate method="GET">
         <div class="row mb-3 align-items-end">
             {{-- Buscar --}}
             <div class="col-md-4">
@@ -51,7 +52,7 @@
                     <i class="fas fa-search me-1"></i>
                     Buscar
                 </button>
-                <a href="{{ route('prestamos.tipos.index') }}" class="btn btn-secondary">
+                <a wire:navigate href="{{ route('prestamos.tipos.index') }}" class="btn btn-secondary"><i class="bi bi-eraser me-1" aria-hidden="true"></i> 
                     Limpiar
                 </a>
             </div>
@@ -60,7 +61,7 @@
     <div class="card shadow-sm">
         <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Tipos de Préstamo</h5>
-            <a href="{{ route('prestamos.tipos.create') }}" class="btn btn-success">
+            <a wire:navigate href="{{ route('prestamos.tipos.create') }}" class="btn btn-success">
                 <i class="bi bi-plus-circle me-1"></i>
                 Nuevo Tipo de Préstamo
             </a>
@@ -69,17 +70,17 @@
             <table class="table table-hover align-middle">
                 <thead class="table-light">
                     <tr>
-                        <th><a href="{{ $table->sortUrl('descripcion_tasa') }}" class="text-decoration-none text-dark">
+                        <th><a wire:navigate href="{{ $table->sortUrl('descripcion_tasa') }}" class="text-decoration-none text-dark">
                         Descripción<i class="fas {{ $table->sortIcon('descripcion_tasa') }}"></i></a>
-                       <th><a href="{{ $table->sortUrl('tipo_moneda') }}" class="text-decoration-none text-dark">
+                       <th><a wire:navigate href="{{ $table->sortUrl('tipo_moneda') }}" class="text-decoration-none text-dark">
                         Moneda<i class="fas {{ $table->sortIcon('tipo_moneda') }}"></i></a>
                         </th>
-                        <th><a href="{{ $table->sortUrl('porcentaje') }}" class="text-decoration-none text-dark">
+                        <th><a wire:navigate href="{{ $table->sortUrl('porcentaje') }}" class="text-decoration-none text-dark">
                         % Interés<i class="fas {{ $table->sortIcon('porcentaje') }}"></i></a>  
                         </th>                      
                         <th>Monto Máximo</th>
                         <th>Plazo Máximo</th>
-                         <th><a href="{{ $table->sortUrl('estado') }}" class="text-decoration-none text-dark">
+                         <th><a wire:navigate href="{{ $table->sortUrl('estado') }}" class="text-decoration-none text-dark">
                         Estado<i class="fas {{ $table->sortIcon('estado') }}"></i></a>  
                         </th>   
                         <th class="text-center">Opciones</th>
@@ -112,7 +113,7 @@
                             @endif
                         </td>
                         <td class="text-center">
-                            <a href="{{ route('prestamos.tipos.edit', $tasa) }}" class="btn btn-warning btn-sm" title="Editar">
+                            <a wire:navigate href="{{ route('prestamos.tipos.edit', $tasa) }}" class="btn btn-warning btn-sm" title="Editar">
                                 <i class="fas fa-edit"></i>
                             </a>
                             @if($tasa->estado == 'AC')
@@ -148,7 +149,7 @@
 <div class="modal fade" id="modalEstadoTasa" tabindex="-1" data-bs-backdrop="static">
     <div class="modal-dialog">
         <div class="modal-content">
-            <form method="POST" id="formEstadoTasa">
+<form data-process-busy="Actualizando tipo de préstamo…" data-process-confirmation="custom" novalidate method="POST" id="formEstadoTasa">
                 @csrf
                 @method('PATCH')
                 <div class="modal-header bg-danger text-white">
@@ -162,8 +163,8 @@
                     <input type="hidden" name="estado" id="nuevoEstadoTasa">
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-danger">Confirmar</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1" aria-hidden="true"></i> Cancelar</button>
+                    <button type="submit" class="btn btn-danger"><i class="bi bi-check-circle me-1" aria-hidden="true"></i> Confirmar</button>
                 </div>
             </form>
         </div>

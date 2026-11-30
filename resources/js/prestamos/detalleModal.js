@@ -5,7 +5,7 @@ export function iniciarDetallePrestamo() {
         return;
     }
 
-    document.addEventListener('click', async (event) => {
+    document.body.addEventListener('click', async (event) => {
         const boton = event.target.closest('.btn-ver-cuotas');
 
         if (!boton) {

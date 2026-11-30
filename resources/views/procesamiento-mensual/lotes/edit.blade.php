@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-validation-errors />
     <x-slot name="header">Editar lote {{ $lote->periodo }} </x-slot>
     <div class="container-fluid py-4">
         <div class="card border-0 shadow-sm rounded-4">
@@ -15,7 +16,7 @@
             </div>
 
             <div class="card-body p-4">
-                <form method="POST" action="{{ route('procesamiento-mensual.lotes.update', $lote) }}" novalidate>
+<form data-process-busy="Actualizar lote…" data-confirm-title="Actualizar lote" data-confirm-message="Se actualizarán los datos de recepción y observaciones del lote." method="POST" action="{{ route('procesamiento-mensual.lotes.update', $lote) }}" novalidate>
                     @csrf
                     @method('PUT')
                     @include('procesamiento-mensual.lotes._form')

@@ -7,7 +7,7 @@
         <div class="row">
             <div class="col-md-6">
                 <label class="form-label">Descripción</label>
-                <input type="text" class="form-control" name="descripcion_tasa" maxlength="25" value="{{ old('descripcion_tasa', $tasa->descripcion_tasa ?? '') }}">
+                <input type="text" class="form-control" name="descripcion_tasa" value="{{ old('descripcion_tasa', $tasa->descripcion_tasa ?? '') }}">
                 @error('descripcion_tasa')<small class="text-danger">{{ $message }}</small>@enderror
             </div>
             <div class="col-md-3">
@@ -48,22 +48,22 @@
         <div class="row">
             <div class="col-md-3">
                 <label class="form-label">Interés (%)</label>
-                <input type="number" step="0.01" min="0" class="form-control" name="porcentaje" value="{{ old('porcentaje', $tasa->porcentaje ?? '') }}">
+                <input type="number" class="form-control" name="porcentaje" value="{{ old('porcentaje', $tasa->porcentaje ?? '') }}">
                 @error('porcentaje')<small class="text-danger">{{ $message }}</small>@enderror
             </div>
             <div class="col-md-3">
                 <label class="form-label">Monto Máximo</label>
-                <input type="number" step="0.01" min="0" class="form-control" name="monto_max" value="{{ old('monto_max', $tasa->monto_max ?? '') }}">
+                <input type="number" class="form-control" name="monto_max" value="{{ old('monto_max', $tasa->monto_max ?? '') }}">
                 @error('monto_max')<small class="text-danger">{{ $message }}</small>@enderror
             </div>
             <div class="col-md-3">
                 <label class="form-label">Plazo Máximo (Meses)</label>
-                <input type="number" min="1" class="form-control" name="plazo_max" value="{{ old('plazo_max', $tasa->plazo_max ?? '') }}">
+                <input type="number" class="form-control" name="plazo_max" value="{{ old('plazo_max', $tasa->plazo_max ?? '') }}">
                 @error('plazo_max')<small class="text-danger">{{ $message }}</small>@enderror
             </div>
             <div class="col-md-3">
                 <label class="form-label">Cantidad de Garantes</label>
-                <input type="number" min="0" max="5" class="form-control" name="garante" value="{{ old('garante', $tasa->garante ?? '0') }}">
+                <input type="number" class="form-control" name="garante" value="{{ old('garante', $tasa->garante ?? '0') }}">
                 @error('garante')<small class="text-danger">{{ $message }}</small>@enderror
             </div>
         </div>
@@ -78,22 +78,22 @@
         <div class="row">
             <div class="col-md-3">
                 <label class="form-label">ITF (%)</label>
-                <input type="number" step="0.01" min="0" class="form-control" name="itf" value="{{ old('itf', $tasa->itf ?? '0') }}">
+                <input type="number" class="form-control" name="itf" value="{{ old('itf', $tasa->itf ?? '0') }}">
                 @error('itf')<small class="text-danger">{{ $message }}</small>@enderror
             </div>
             <div class="col-md-3">
                 <label class="form-label">Interés Penal (%)</label>
-                <input type="number" step="0.01" min="0" class="form-control" name="int_penal" value="{{ old('int_penal', $tasa->int_penal ?? '0') }}">
+                <input type="number" class="form-control" name="int_penal" value="{{ old('int_penal', $tasa->int_penal ?? '0') }}">
                 @error('int_penal')<small class="text-danger">{{ $message }}</small>@enderror
             </div>
             <div class="col-md-3">
                 <label class="form-label">Papelería</label>
-                <input type="number" step="0.01" min="0" class="form-control" name="papeleria" value="{{ old('papeleria', $tasa->papeleria ?? '0') }}">
+                <input type="number" class="form-control" name="papeleria" value="{{ old('papeleria', $tasa->papeleria ?? '0') }}">
                 @error('papeleria')<small class="text-danger">{{ $message }}</small>@enderror
             </div>
             <div class="col-md-3">
                 <label class="form-label">Ministerio de Defensa</label>
-                <input type="number" step="0.01" min="0" class="form-control" name="min_defensa" value="{{ old('min_defensa', $tasa->min_defensa ?? '0') }}">
+                <input type="number" class="form-control" name="min_defensa" value="{{ old('min_defensa', $tasa->min_defensa ?? '0') }}">
                 @error('min_defensa')<small class="text-danger">{{ $message }}</small>@enderror
             </div>
         </div>
@@ -109,8 +109,8 @@
     </div>
 </div>
 <div class="d-flex justify-content-end gap-2">
-    <a href="{{ route('prestamos.tipos.index') }}"
-       class="btn btn-secondary">
+    <a wire:navigate href="{{ route('prestamos.tipos.index') }}"
+       class="btn btn-secondary"><i class="bi bi-x-lg me-1" aria-hidden="true"></i> 
         Cancelar
     </a>
     <button type="submit" class="btn btn-success">

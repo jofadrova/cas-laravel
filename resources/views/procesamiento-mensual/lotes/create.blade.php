@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-validation-errors />
     <x-slot name="header">Registrar recepción mensual</x-slot>
 
     <div class="container-fluid py-4">
@@ -16,7 +17,7 @@
             </div>
 
             <div class="card-body p-4">
-                <form
+<form data-process-busy="Registrar recepción…" data-confirm-title="Registrar recepción" data-confirm-message="Se registrará la recepción del lote con su fecha y observaciones."
                     method="POST"
                     action="{{ route('procesamiento-mensual.lotes.store') }}"
                     novalidate

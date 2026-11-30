@@ -10,9 +10,9 @@
                     {{ $role }}
                 @endforeach
             </span>
-            <form method="POST" action="{{ route('logout') }}">
+<form data-process-busy="Cerrando sesión…" data-process-confirmation="access" novalidate method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button type="submit" class="btn btn-outline-danger btn-sm">Salir</button>
+                <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i> Salir</button>
             </form>
         </div>
     </div>

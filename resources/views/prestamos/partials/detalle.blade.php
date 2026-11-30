@@ -400,7 +400,7 @@
                     <i class="bi bi-printer me-1"></i>
                     Imprimir préstamo
                 </a>
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1" aria-hidden="true"></i> 
                     Cerrar
                 </button>
             </div>

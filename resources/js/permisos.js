@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("livewire:navigated", () => {
     const modalEditarElement = document.getElementById("modalEditarPermiso");
 
     if (!modalEditarElement) {

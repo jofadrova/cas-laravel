@@ -5,7 +5,9 @@
 
     @push('scripts')
         <script>
-            document.addEventListener('DOMContentLoaded', function () {
+(() => {
+const onPageReady = callback => document.addEventListener('livewire:navigated', callback, { once: true });
+onPageReady( function () {
                 const modalElemento = document.getElementById('modalReportePagos');
                 const modal = new bootstrap.Modal(modalElemento, {
                     backdrop: 'static'
@@ -17,6 +19,8 @@
 
                 modal.show();
             });
-        </script>
+        
+})();
+</script>
     @endpush
 </x-app-layout>

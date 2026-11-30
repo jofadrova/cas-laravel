@@ -186,7 +186,7 @@ table{
                             <tr>
                                 <td style="font-weight:bold;">Asiento:</td>
                                 <td>
-                                    EG-{{ $prestamo->asiento }}
+                                    {{ $prestamo->numero_asiento }}
                                 </td>
                             </tr>
                         </table>

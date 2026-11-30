@@ -51,5 +51,6 @@ class PermissionSeeder extends Seeder
             ]);
 
         }
+        $this->call(ContabilidadPermissionSeeder::class);
     }
 }

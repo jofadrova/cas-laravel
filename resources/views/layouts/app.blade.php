@@ -10,12 +10,12 @@
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @stack('styles')
-    </head>
+        @livewireStyles
+</head>
     <body>
         <div class="container-fluid p-0">
             <div class="app-shell">
@@ -39,32 +39,8 @@
             </div>
         </div>
 
-        <div class="modal fade" id="modalConfirmarOperacion" tabindex="-1"
-            aria-labelledby="tituloConfirmarOperacion" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content shadow">
-                    <div class="modal-header bg-danger text-white">
-                        <h5 class="modal-title" id="tituloConfirmarOperacion">
-                            <i class="fa-solid fa-triangle-exclamation me-2"></i>
-                            <span id="textoTituloConfirmarOperacion">Confirmar Acción</span>
-                        </h5>
-                    </div>
-                    <div class="modal-body">
-                        <p id="mensajeConfirmarOperacion" class="mb-3"></p>
-                        <div id="detallesConfirmarOperacion"
-                            class="border rounded bg-light px-3 py-2 d-none"></div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                            Cancelar
-                        </button>
-                        <button type="button" class="btn btn-danger" id="btnConfirmarOperacion">
-                            Confirmar
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
+        @include('layouts.confirmacion')
         @stack('scripts')
-    </body>
+        @livewireScriptConfig
+</body>
 </html>

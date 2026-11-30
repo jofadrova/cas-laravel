@@ -9,7 +9,7 @@
         </p>
     </header>
 
-    <form method="post" action="{{ route('password.update') }}" class="mt-6 space-y-6">
+<form data-process-busy="Actualizar contraseña…" data-confirm-title="Actualizar contraseña" data-confirm-message="Se reemplazará su contraseña actual por la nueva contraseña." novalidate method="post" action="{{ route('password.update') }}" class="mt-6 space-y-6">
         @csrf
         @method('put')
 

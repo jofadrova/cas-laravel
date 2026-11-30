@@ -1,3 +1,5 @@
+import { textoConIcono } from './formato-formularios';
+
 let resolverPendiente = null;
 
 function elemento(id) {
@@ -10,15 +12,16 @@ export function confirmarOperacion({
     detalles = [],
     textoConfirmar = 'Confirmar',
 }) {
+    if (resolverPendiente) return Promise.resolve(false);
     const modalElemento = elemento('modalConfirmarOperacion');
 
     if (!modalElemento) {
-        return Promise.resolve(false);
+        return Promise.resolve(window.confirm(mensaje));
     }
 
     elemento('textoTituloConfirmarOperacion').textContent = titulo;
     elemento('mensajeConfirmarOperacion').textContent = mensaje;
-    elemento('btnConfirmarOperacion').textContent = textoConfirmar;
+    textoConIcono(elemento('btnConfirmarOperacion'), textoConfirmar, 'check-circle');
 
     const lista = elemento('detallesConfirmarOperacion');
     lista.innerHTML = '';
@@ -45,65 +48,40 @@ export function confirmarOperacion({
         keyboard: false,
     });
 
-    if (resolverPendiente) {
-        resolverPendiente(false);
-    }
-
     return new Promise((resolve) => {
         resolverPendiente = resolve;
-        modal.show();
+        const anterior = document.querySelector('.modal.show:not(#modalConfirmarOperacion)');
+        const abrir = () => {
+            modalElemento.addEventListener('hidden.bs.modal', () => {
+                if (anterior?.isConnected) bootstrap.Modal.getOrCreateInstance(anterior).show();
+            }, { once: true });
+            modal.show();
+        };
+        if (anterior) {
+            anterior.addEventListener('hidden.bs.modal', abrir, { once: true });
+            bootstrap.Modal.getOrCreateInstance(anterior).hide();
+        } else abrir();
     });
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-    const modalElemento = elemento('modalConfirmarOperacion');
-    const botonConfirmar = elemento('btnConfirmarOperacion');
 
-    if (!modalElemento || !botonConfirmar) {
-        return;
-    }
-
-    botonConfirmar.addEventListener('click', () => {
-        const resolver = resolverPendiente;
-        resolverPendiente = null;
-        bootstrap.Modal.getInstance(modalElemento)?.hide();
-        resolver?.(true);
-    });
-
-    modalElemento.addEventListener('hidden.bs.modal', () => {
-        if (!resolverPendiente) {
-            return;
-        }
-
-        const resolver = resolverPendiente;
-        resolverPendiente = null;
-        resolver(false);
-    });
-
-    document.addEventListener('submit', async (evento) => {
-        const formulario = evento.target.closest(
-            'form[data-confirm-message]'
-        );
-
-        if (!formulario || formulario.dataset.confirmed === '1') {
-            return;
-        }
-
-        evento.preventDefault();
-
-        const confirmado = await confirmarOperacion({
-            titulo:
-                formulario.dataset.confirmTitle || 'Confirmar Acción',
-            mensaje: formulario.dataset.confirmMessage,
-            textoConfirmar:
-                formulario.dataset.confirmButton || 'Confirmar',
-        });
-
-        if (!confirmado) {
-            return;
-        }
-
-        formulario.dataset.confirmed = '1';
-        formulario.submit();
-    });
+let aceptado = false;
+document.addEventListener('click', event => {
+    if (!event.target.closest('#btnConfirmarOperacion')) return;
+    aceptado = true;
+    bootstrap.Modal.getInstance(elemento('modalConfirmarOperacion'))?.hide();
+});
+document.addEventListener('hidden.bs.modal', event => {
+    if (event.target.id !== 'modalConfirmarOperacion') return;
+    const resolver = resolverPendiente;
+    resolverPendiente = null;
+    const resultado = aceptado;
+    aceptado = false;
+    resolver?.(resultado);
+});
+document.addEventListener('livewire:navigating', () => {
+    const resolver = resolverPendiente;
+    resolverPendiente = null;
+    aceptado = false;
+    resolver?.(false);
 });

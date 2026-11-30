@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-validation-errors />
     <x-slot name="header">Registro de Pago de Préstamo</x-slot>
     @php
         $esPrestamoDolares = $prestamo->tipo->tipo_moneda === 'SU';
@@ -125,7 +126,7 @@
                     </ul>
                     <div class="tab-content border border-top-0 p-3">
                         <div class="tab-pane fade {{ $errors->pagoTotal->any() ? '' : 'show active' }}" id="cuotas" role="tabpanel">
-                            <form id="formPagoCuotas" method="POST" action="{{ route('prestamos.pagos.store', $prestamo) }}" novalidate
+<form data-process-busy="Registrando pago por cuotas…" data-process-confirmation="custom" id="formPagoCuotas" method="POST" action="{{ route('prestamos.pagos.store', $prestamo) }}" novalidate
                                 data-moneda-prestamo="{{ $prestamo->tipo->tipo_moneda }}"
                                 data-tipo-cambio="{{ number_format($tipoCambioPrestamo, 5, '.', '') }}">
                                 @csrf
@@ -152,7 +153,7 @@
                                             <label for="montoEfectivo" class="form-label">Pago efectivo recibido</label>
                                             <div class="input-group">
                                                 <span class="input-group-text">Bs</span>
-                                                <input type="number" step="0.01" class="form-control text-end @error('monto_efectivo') is-invalid @enderror" id="montoEfectivo" name="monto_efectivo" value="{{ old('monto_efectivo') }}" placeholder="0.00">
+                                                <input type="number" class="form-control text-end @error('monto_efectivo') is-invalid @enderror" id="montoEfectivo" name="monto_efectivo" value="{{ old('monto_efectivo') }}" placeholder="0.00">
                                                 @error('monto_efectivo')
                                                     <small class="text-danger">
                                                         {{ $message }}
@@ -187,7 +188,6 @@
                                                 id="nop"
                                                 name="nop"
                                                 inputmode="numeric"
-                                                maxlength="15"
                                                 value="{{ old('nop') }}"
                                                 placeholder="N.º de operación"
                                             >
@@ -198,7 +198,7 @@
                                         @if($esPrestamoDolares)
                                             <div class="col-md-4">
                                                 <label class="form-label text-muted">T.C. aplicado en Solicitud </label>
-                                                <input type="number" min="0.00001" step="0.00001" class="form-control text-end @error('tipo_cambio') is-invalid @enderror" id="tipoCambio" name="tipo_cambio"
+                                                <input type="number" class="form-control text-end @error('tipo_cambio') is-invalid @enderror" id="tipoCambio" name="tipo_cambio"
                                                     value="{{ old('tipo_cambio', number_format($prestamo->tipo_cambio,5,'.','')) }}">
                                                 @error('tipo_cambio')
                                                     <small class="text-danger">{{ $message }}</small>
@@ -279,7 +279,7 @@
                             @enderror
                             </div>
                             <div class="d-flex justify-content-end gap-2 mt-3">
-                                <a href="{{ route('prestamos.index') }}" class="btn btn-secondary">
+                                <a wire:navigate href="{{ route('prestamos.index') }}" class="btn btn-secondary">
                                     <i class="bi bi-x-circle me-1"></i>Cancelar
                                 </a>
                                 <button type="submit" class="btn btn-success" @disabled($cuotasPendientes->isEmpty())>
@@ -291,7 +291,7 @@
 
                         </div>
                         <div class="tab-pane fade {{ $errors->pagoTotal->any() ? 'show active' : '' }}" id="total" role="tabpanel">
-                            <form id="formPagoTotal" method="POST" action="{{ route('prestamos.pagos.total.store', $prestamo) }}"
+<form data-process-busy="Registrando pago total…" data-process-confirmation="custom" novalidate id="formPagoTotal" method="POST" action="{{ route('prestamos.pagos.total.store', $prestamo) }}"
                                 data-moneda-prestamo="{{ $prestamo->tipo->tipo_moneda }}"
                                 data-saldo-total="{{ number_format((float) $prestamo->saldo_actual, 2, '.', '') }}"
                                 data-cuotas-pendientes="{{ $cantidadCuotasPendientes }}">
@@ -320,10 +320,10 @@
                                                 <label for="montoEfectivoTotal" class="form-label">Pago efectivo recibido</label>
                                                 <div class="input-group">
                                                     <span class="input-group-text">Bs</span>
-                                                    <input type="number" min="0.01" step="0.01"
+                                                    <input type="number"
                                                         class="form-control text-end @error('monto_efectivo_total', 'pagoTotal') is-invalid @enderror"
                                                         id="montoEfectivoTotal" name="monto_efectivo_total"
-                                                        value="{{ old('monto_efectivo_total') }}" placeholder="0.00" required>
+                                                        value="{{ old('monto_efectivo_total') }}" placeholder="0.00">
                                                 </div>
                                                 @error('monto_efectivo_total', 'pagoTotal')
                                                     <small class="text-danger">{{ $message }}</small>
@@ -352,7 +352,6 @@
                                                     id="nopTotal"
                                                     name="nop_total"
                                                     inputmode="numeric"
-                                                    maxlength="15"
                                                     value="{{ old('nop_total') }}"
                                                     placeholder="N.º de operación"
                                                 >
@@ -364,11 +363,10 @@
                                             @if($esPrestamoDolares)
                                                 <div class="col-md-3">
                                                     <label for="tipoCambioTotal" class="form-label text-muted">Tipo de cambio aplicado</label>
-                                                    <input type="number" min="0.00001" step="0.00001"
+                                                    <input type="number"
                                                         class="form-control text-end @error('tipo_cambio_total', 'pagoTotal') is-invalid @enderror"
                                                         id="tipoCambioTotal" name="tipo_cambio_total"
-                                                        value="{{ old('tipo_cambio_total', number_format($prestamo->tipo_cambio, 5, '.', '')) }}"
-                                                        required>
+                                                        value="{{ old('tipo_cambio_total', number_format($prestamo->tipo_cambio, 5, '.', '')) }}">
                                                     @error('tipo_cambio_total', 'pagoTotal')
                                                         <small class="text-danger">{{ $message }}</small>
                                                     @enderror
@@ -407,7 +405,7 @@
                                                 <label for="glosaPagoTotal" class="form-label">Glosa</label>
                                                 <textarea class="form-control @error('glosa_total', 'pagoTotal') is-invalid @enderror"
                                                     id="glosaPagoTotal" name="glosa_total" rows="2"
-                                                    placeholder="Detalle u observaciones de la liquidación total..." required>{{ old('glosa_total') }}</textarea>
+                                                    placeholder="Detalle u observaciones de la liquidación total...">{{ old('glosa_total') }}</textarea>
                                                 @error('glosa_total', 'pagoTotal')
                                                     <small class="text-danger">{{ $message }}</small>
                                                 @enderror
@@ -417,7 +415,7 @@
                                 </div>
 
                                 <div class="d-flex justify-content-end gap-2 mt-3">
-                                    <a href="{{ route('prestamos.index') }}" class="btn btn-secondary">
+                                    <a wire:navigate href="{{ route('prestamos.index') }}" class="btn btn-secondary">
                                         <i class="bi bi-x-circle me-1"></i>Cancelar
                                     </a>
                                     <button type="submit" class="btn btn-success"

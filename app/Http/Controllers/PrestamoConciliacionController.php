@@ -394,6 +394,7 @@ SQL,
         Request $request,
         LoteMensual $lote
     ): View|RedirectResponse {
+        $request->validate(['id_solicitud_pago' => ['nullable', 'integer', 'min:1']]);
         $procesamiento = DB::table('lote_prestamo_procesamientos')
             ->where('lote_mensual_id', $lote->id)
             ->first();

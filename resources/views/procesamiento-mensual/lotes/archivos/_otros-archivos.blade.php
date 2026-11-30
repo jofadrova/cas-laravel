@@ -53,8 +53,8 @@
                     Los archivos principales y los archivos de garantes se conservarán.
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <form method="POST" action="{{ route('procesamiento-mensual.lotes.archivos.prestamos.otros.limpiar', $lote) }}">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1" aria-hidden="true"></i> Cancelar</button>
+<form data-process-confirmation="custom" data-process-busy="Limpiar archivos de préstamos…" novalidate method="POST" action="{{ route('procesamiento-mensual.lotes.archivos.prestamos.otros.limpiar', $lote) }}">
                         @csrf @method('DELETE')
                         <button type="submit" class="btn btn-danger"><i class="bi bi-trash3-fill me-1"></i> Sí, limpiar</button>
                     </form>
@@ -75,7 +75,7 @@
     >
         <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content border-0 shadow">
-                <form
+<form data-process-busy="Importar archivos de préstamos…" data-confirm-title="Importar archivos de préstamos" data-confirm-message="Se importarán los archivos seleccionados al lote de préstamos y se actualizará su consolidación." novalidate
                     id="formOtroArchivoPrestamos"
                     class="d-flex flex-column overflow-hidden"
                     style="max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); min-height: 0;"
@@ -128,7 +128,6 @@
                                     id="archivoOtroPrestamo"
                                     name="archivo"
                                     accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
-                                    required
                                 >
                                 <div class="form-text">
                                     Debe corresponder al período
@@ -206,7 +205,7 @@
                     </div>
 
                     <div class="modal-footer flex-shrink-0 bg-white">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1" aria-hidden="true"></i> 
                             Cancelar
                         </button>
                         <button
@@ -226,7 +225,9 @@
 
     @push('scripts')
         <script>
-            document.addEventListener('DOMContentLoaded', function () {
+(() => {
+const onPageReady = callback => document.addEventListener('livewire:navigated', callback, { once: true });
+onPageReady( function () {
                 const modalElemento = document.getElementById('modalOtrosArchivosPrestamos');
                 const formulario = document.getElementById('formOtroArchivoPrestamos');
                 const archivo = document.getElementById('archivoOtroPrestamo');
@@ -366,6 +367,8 @@
                     bootstrap.Modal.getOrCreateInstance(modalElemento).show();
                 @endif
             });
-        </script>
+        
+})();
+</script>
     @endpush
 @endif

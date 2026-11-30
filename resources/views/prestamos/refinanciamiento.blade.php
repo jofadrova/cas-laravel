@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-validation-errors />
     <x-slot name="header">Refinanciamiento de Préstamo</x-slot>
 
     @php
@@ -6,7 +7,7 @@
         $moneda = $esDolares ? '$us' : 'Bs';
     @endphp
 
-    <form id="formRefinanciamiento" method="POST"
+<form data-process-busy="Registrando refinanciamiento…" data-process-confirmation="custom" id="formRefinanciamiento" method="POST"
         action="{{ route('prestamos.refinanciamiento.store', $prestamo) }}"
         novalidate
         data-url-simular="{{ route('prestamos.simular') }}"
@@ -212,7 +213,7 @@
                         <i class="bi bi-check-circle me-1"></i>
                         Aplicar refinanciamiento
                     </button>
-                    <a href="{{ route('prestamos.index') }}" class="btn btn-secondary">
+                    <a wire:navigate href="{{ route('prestamos.index') }}" class="btn btn-secondary">
                         <i class="bi bi-x-circle me-1"></i>Cancelar
                     </a>
                 </div>

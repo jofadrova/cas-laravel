@@ -1,15 +1,15 @@
-import { iniciarValidaciones } from "./validaciones";
+import { iniciarNuevoSocio } from "./nuevo";
 import { iniciarFotografia } from "./fotografia";
 import { iniciarEstadoSocio } from "./estado";
 import { iniciarDependientes } from "./dependientes";
 import { iniciarInformacionSocio } from "./informacion-modal";
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("livewire:navigated", () => {
 
-    iniciarValidaciones();
+    const nuevo = iniciarNuevoSocio();
     iniciarFotografia();
     iniciarEstadoSocio();
-    iniciarDependientes();
+    if (!nuevo) iniciarDependientes();
     iniciarInformacionSocio();
 
 });

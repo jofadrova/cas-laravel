@@ -1,6 +1,9 @@
 <input type="hidden" id="urlValidarSolicitud" value="{{ route('prestamos.validarSolicitud') }}">
 <input type="hidden" id="urlSimular" value="{{ route('prestamos.simular') }}">
 <input type="hidden" id="cronograma" name="cronograma">
+<input type="hidden" id="garante1Restaurar" value="{{ old('id_garante1', $prestamo->id_garante1 ?? '') }}">
+<input type="hidden" id="garante2Restaurar" value="{{ old('id_garante2', $prestamo->id_garante2 ?? '') }}">
+<p class="text-muted">Seleccione el tipo de préstamo y el solicitante. El cronograma se actualizará al completar los datos financieros.</p>
 <div class="row g-4">
     <div class="col-xl-8">
         {{-- Datos del préstamo --}}
@@ -10,8 +13,8 @@
             </div>
             <div class="card-body">
                 <div class="row g-4">
-                    <div class="col-md-4">
-                        <label class="form-label">Tipo de préstamo</label>
+                    <div class="col-md-6 col-xl-4">
+                        <label for="tipoPrestamo" class="form-label">Tipo de préstamo</label>
                         <select id="tipoPrestamo" name="tipo_prestamo" class="form-select @error('tipo_prestamo') is-invalid @enderror">
                             <option value="">-- Seleccione --</option>
                             @foreach($tipos as $tipo)
@@ -30,20 +33,18 @@
                                 </option>
                             @endforeach
                         </select>
-                        @error('tipo_prestamo')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
-                    <div class="col-md-5">
-                        <x-scas.papeleta-search name="id_socio" label="Solicitante" :value="old('id_socio', $prestamo->socio->id ?? '')" />
+                    <div class="col-md-6 col-xl-5">
+                        <x-scas.papeleta-search name="id_socio" label="Solicitante" :show-errors="false" :value="old('id_socio', $prestamo->socio->id ?? '')" />
                     </div>
-                     <div class="col-md-3">
-                        <label class="form-label">Fecha Depósito</label>
-                        <input type="date" id="fechaPrestamo" name="fechaPrestamo" class="form-control @error('fecha') is-invalid @enderror"
+                     <div class="col-md-6 col-xl-3">
+                        <label for="fechaPrestamo" class="form-label">Fecha Depósito</label>
+                        <input type="date" id="fechaPrestamo" name="fechaPrestamo" class="form-control @error('fechaPrestamo') is-invalid @enderror"
                         value="{{ old('fechaPrestamo',
                             isset($prestamo)
                                 ? \Carbon\Carbon::parse($prestamo->fecha_deposito)->format('Y-m-d')
                                 : now()->format('Y-m-d')
                         ) }}">
-                        @error('fechaPrestamo') <div class="invalid-feedback"> {{ $message }}</div>@enderror
                     </div>
 
                 </div>
@@ -64,52 +65,57 @@
     </div>
     <div class="card-body">
         <div class="row g-4">
-            <div class="col-lg-3">
-                <label class="form-label">Monto</label>
-                <input id="monto" name="monto" type="number" step="0.01" class="form-control @error('monto') is-invalid @enderror" value="{{ old('monto', $prestamo->monto ?? '') }}">
-                <small id="maxMonto" class="text-muted d-block mt-2"></small>
-                @error('monto')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            <div class="col-md-6 col-xxl-3">
+                <label for="monto" class="form-label">Monto</label>
+                <input id="monto" aria-describedby="maxMonto" name="monto" type="text" inputmode="decimal" class="form-control @error('monto') is-invalid @enderror" value="{{ old('monto', $prestamo->monto ?? '') }}">
             </div>
              <div class="col-md-3">
-                <label class="form-label">Tipo de Cambio</label>
+                <label for="tipo_cambio" class="form-label">Tipo de Cambio</label>
                 <div class="input-group">
-                    <input type="number" step="0.00001" min="0" class="form-control @error('tipo_cambio') is-invalid @enderror"
-                        id="tipo_cambio"
+                    <input type="text" inputmode="decimal" class="form-control @error('tipo_cambio') is-invalid @enderror"
+                        id="tipo_cambio" aria-describedby="mensajeTipoCambio"
                         name="tipo_cambio"
                         value="{{ old('tipo_cambio', $prestamo->tipo_cambio ?? '') }}">
-                    <button type="button" class="btn btn-outline-secondary" id="btnActualizarTipoCambio" title="Consultar cotización oficial">
+                    <button type="button" class="btn btn-outline-secondary" id="btnActualizarTipoCambio" title="Consultar cotización oficial" aria-label="Consultar cotización oficial">
                         <i class="bi bi-arrow-clockwise"></i>
                     </button>
-                    @error('tipo_cambio') <div class="invalid-feedback"> {{ $message }} </div>@enderror
                 </div>
-                <small id="mensajeTipoCambio" class="form-text text-muted"> Seleccione una fecha para obtener la cotización oficial.</small>
             </div>
-            <div class="col-lg-3">
-                <label class="form-label">Plazo (meses)</label>
-                <input id="plazo" name="plazo" type="number" class="form-control @error('plazo') is-invalid @enderror" value="{{ old('periodo', $prestamo->periodo ?? '') }}">
-                <small id="maxPlazo" class="text-muted d-block mt-2"></small>
-                @error('plazo') <div class="invalid-feedback"> {{ $message }}</div>@enderror
+            <div class="col-md-6 col-xxl-3">
+                <label for="plazo" class="form-label">Plazo (meses)</label>
+                <input id="plazo" aria-describedby="maxPlazo" name="plazo" type="text" inputmode="numeric" class="form-control @error('plazo') is-invalid @enderror" value="{{ old('plazo', $prestamo->periodo ?? '') }}">
             </div>
-            <div class="col-lg-3">
-                <label class="form-label">Nro. Asiento</label>
+            <div class="col-md-6 col-xxl-3">
+                <label for="asiento" class="form-label">Nro. Asiento</label>
+                @if(isset($egresos))
+                    <select id="asiento" name="asiento" class="form-select @error('asiento') is-invalid @enderror" aria-describedby="ayudaAsiento">
+                        <option value="">Seleccione un egreso</option>
+                        @foreach($egresos as $egreso)
+                            <option value="{{ $egreso->id }}" @selected(old('asiento') == $egreso->id)>{{ $egreso->numero }} · {{ $egreso->fecha->format('d/m/Y') }} · {{ $egreso->moneda === 'U' ? '$us' : 'Bs' }} {{ number_format($egreso->importe, 2) }}</option>
+                        @endforeach
+                    </select>
+                @else
                 <div class="input-group">
                     <span class="input-group-text">
                         EG-
                     </span>
-                    <input id="asiento" name="asiento" class="form-control @error('asiento') is-invalid @enderror" value="{{ old('asiento', $prestamo->asiento ?? '') }}">
-                    @error('asiento') <div class="invalid-feedback"> {{ $message }}</div>@enderror
+                    <input id="asiento" inputmode="numeric" name="asiento" class="form-control @error('asiento') is-invalid @enderror" value="{{ old('asiento', $prestamo->asiento ?? '') }}">
                 </div>
+                @endif
             </div>
             <div class="col-12">
-                <label class="form-label">Motivo</label>
-                <textarea name="motivo" rows="3" class="form-control @error('motivo') is-invalid @enderror" style="resize:none" maxlength="200" >{{ old('motivo', $prestamo->motivo ?? '') }}</textarea>
-                 @error('motivo') <div class="invalid-feedback"> {{ $message }}</div>@enderror
+                <label for="motivo" class="form-label">Motivo</label>
+                <textarea id="motivo" name="motivo" rows="3" class="form-control @error('motivo') is-invalid @enderror">{{ old('motivo', $prestamo->motivo ?? '') }}</textarea>
             </div>
         </div>
     </div>
 </div>
 <div class="card shadow-sm mt-4">
-    <div class="card-header">Cronograma de pagos</div>
+    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <span>Cronograma de pagos</span>
+        <button type="button" id="btnReintentarSimulacion" class="btn btn-sm btn-outline-primary d-none"><i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i> Reintentar cálculo</button>
+    </div>
+    <p id="estadoSimulacion" class="px-3 pt-3 text-muted" role="status" aria-live="polite">Complete tipo, monto, plazo y fecha para calcular.</p>
     <div class="card-body p-0">
         <div class="table-responsive">
             <table class="table table-sm table-hover mb-0">
@@ -140,17 +146,17 @@
 </div><br>
   <div class="d-flex gap-2">
     @if(isset($prestamo))
-    <button type="button" id="btnGuardarPrestamo" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalConfirmarConsolidacion">
+    <button type="submit" id="btnGuardarPrestamo" class="btn btn-success">
         <i class="bi bi-check-circle"></i>
         Actualizar Préstamo
     </button>
     @else
-    <button type="button" id="btnGuardarPrestamo" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalConfirmarConsolidacion"> 
+    <button type="submit" id="btnGuardarPrestamo" class="btn btn-success"> 
         <i class="bi bi-check-circle"></i>
         Guardar Préstamo
     </button>
     @endif
-    <a href="{{ route('prestamos.index') }}" class="btn btn-secondary">
+    <a wire:navigate href="{{ route('prestamos.index') }}" class="btn btn-secondary">
         <i class="fas fa-arrow-left me-1"></i>
         Cancelar
     </a>
@@ -160,7 +166,22 @@
           RESUMEN
     ======================== -->
     <div class="col-xl-4">
-        <div class="card shadow sticky-top" style="top:90px;">
+        <div id="erroresPrestamo" class="card border-danger bg-danger-subtle mb-3 {{ $errors->any() ? '' : 'd-none' }}" tabindex="-1" role="alert" aria-live="polite">
+            <div class="card-body"><h6 class="text-danger-emphasis">Revise estos datos</h6><ul id="listaErroresPrestamo" class="small text-danger-emphasis mb-0">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
+        </div>
+        <div class="card border-info bg-info-subtle mb-3">
+            <div class="card-body small"><h6 class="text-info-emphasis">Información para el registro</h6>
+                <p id="maxMonto" class="mb-2"></p><p id="maxPlazo" class="mb-2"></p>
+                <p id="mensajeTipoCambio" class="mb-2" role="status" aria-live="polite">Seleccione una fecha para obtener la cotización oficial.</p>
+                @if(isset($egresos))
+                    <p id="ayudaAsiento" class="mb-0">Seleccione un egreso contabilizado con la misma moneda e importe del préstamo.</p>
+                @endif
+            </div>
+        </div>
+        @if(isset($egresos) && $egresos->isEmpty())
+            <div class="card border-warning bg-warning-subtle mb-3"><div class="card-body small text-warning-emphasis"><h6>Egreso pendiente</h6>No hay egresos disponibles. Registre y contabilice el egreso en Contabilidad antes de continuar.</div></div>
+        @endif
+        <div class="card shadow-sm prestamo-resumen">
             <div class="card-header bg-primary text-white">
                 <i class="bi bi-clipboard-data me-2"></i>
                 Resumen del préstamo
@@ -301,7 +322,7 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1" aria-hidden="true"></i> Cancelar</button>
                 <button type="button" class="btn btn-success"  id="btnConfirmarConsolidacion"> 
                     <i class="bi bi-check-circle me-1"></i>
                     Continuar
@@ -311,17 +332,18 @@
     </div>
 </div>
 <script>
-document.getElementById('btnConfirmarConsolidacion').addEventListener('click', function () {
-    document.getElementById('frmPrestamo').submit();
-});
+(() => {
+
 const rutaTipoCambio = "{{ route('prestamos.tipo-cambio', ['fecha' => '__FECHA__']) }}";
 const fechaPrestamo = document.getElementById('fechaPrestamo');
 const tipoCambio = document.getElementById('tipo_cambio');
 const mensaje = document.getElementById('mensajeTipoCambio');
 const btnActualizar = document.getElementById('btnActualizarTipoCambio');
+let consultaVersion = 0;
 
 async function cargarTipoCambio() {
 
+    const version = ++consultaVersion;
     const fecha = fechaPrestamo.value;
 
     if (!fecha) {
@@ -334,9 +356,11 @@ async function cargarTipoCambio() {
 
         const url = rutaTipoCambio.replace('__FECHA__', fecha);
 
-        const response = await fetch(url);
+        const response = await fetch(url, { headers: { Accept: 'application/json' } });
+        if (!response.ok) throw new Error();
 
         const data = await response.json();
+        if (version !== consultaVersion || !fechaPrestamo.isConnected || fechaPrestamo.value !== fecha) return;
 
         if (data.ok) {
 
@@ -353,7 +377,6 @@ async function cargarTipoCambio() {
             tipoCambio.value = "";
             tipoCambio.classList.remove('is-valid');
             tipoCambio.classList.remove('is-invalid');
-            tipoCambio.setCustomValidity('');
             mensaje.className = 'form-text text-warning';
             mensaje.innerHTML =
                 '<i class="bi bi-exclamation-triangle-fill me-1"></i>' +
@@ -362,6 +385,7 @@ async function cargarTipoCambio() {
         }
 
     } catch (e) {
+        if (version !== consultaVersion || !fechaPrestamo.isConnected) return;
 
         mensaje.className = 'form-text text-danger';
 
@@ -380,6 +404,7 @@ fechaPrestamo.addEventListener('change', cargarTipoCambio);
 btnActualizar.addEventListener('click', cargarTipoCambio);
 tipoCambio.addEventListener('input', function () {
 
+    consultaVersion++;
     tipoCambio.classList.remove('is-valid');
     tipoCambio.classList.remove('is-invalid');
 
@@ -390,4 +415,6 @@ tipoCambio.addEventListener('input', function () {
         'Tipo de cambio modificado manualmente.';
 
 });
+
+})();
 </script>

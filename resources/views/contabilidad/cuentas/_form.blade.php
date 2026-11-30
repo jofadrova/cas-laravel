@@ -77,7 +77,7 @@
         @error('descripcion')<div class="invalid-feedback">{{ $message }}</div>@enderror
     </div>
     <div class="col-12 d-flex justify-content-end gap-2 mt-4">
-        <a class="btn btn-secondary" href="{{ route('contabilidad.cuentas.index') }}">Cancelar</a>
+        <a wire:navigate class="btn btn-secondary" href="{{ route('contabilidad.cuentas.index') }}"><i class="bi bi-x-lg me-1" aria-hidden="true"></i> Cancelar</a>
         <button class="btn btn-success"><i class="bi bi-check-circle me-1"></i>{{ $cuenta ? 'Actualizar cuenta' : 'Registrar cuenta' }}</button>
     </div>
 </div>

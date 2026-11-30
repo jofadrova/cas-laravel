@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-validation-errors />
     <x-slot name="header">Lotes mensuales</x-slot>
     <div class="container-fluid py-4">
         @if(session('success'))
@@ -19,7 +20,7 @@
 
         <div class="card border-0 shadow-sm rounded-4 mb-4">
             <div class="card-body">
-                <form method="GET" action="{{ route('procesamiento-mensual.lotes.index') }}">
+<form data-process-busy="Consultando información…" data-process-confirmation="query" novalidate method="GET" action="{{ route('procesamiento-mensual.lotes.index') }}">
                     <div class="row g-3 align-items-end">
                         <div class="col-md-3">
                             <label for="mes" class="form-label">Mes</label>
@@ -56,10 +57,10 @@
                                     <i class="bi bi-search me-1"></i>
                                     Buscar
                                 </button>
-                                <a href="{{ route('procesamiento-mensual.lotes.index') }}" class="btn btn-outline-secondary">
+                                <a wire:navigate href="{{ route('procesamiento-mensual.lotes.index') }}" class="btn btn-outline-secondary"><i class="bi bi-eraser me-1" aria-hidden="true"></i> 
                                     Limpiar
                                 </a>
-                                <a href="{{ route('procesamiento-mensual.lotes.create') }}" class="btn btn-success ms-auto">
+                                <a wire:navigate href="{{ route('procesamiento-mensual.lotes.create') }}" class="btn btn-success ms-auto">
                                     <i class="bi bi-plus-circle me-1"></i>
                                     Registrar recepción
                                 </a>
@@ -117,7 +118,7 @@
                                         </button>
                                         <ul class="dropdown-menu dropdown-menu-end shadow toolbox-dropdown-menu">
                                             <li>
-                                                <a class="dropdown-item" href="{{ route('procesamiento-mensual.lotes.show',$lote) }}">
+                                                <a wire:navigate class="dropdown-item" href="{{ route('procesamiento-mensual.lotes.show',$lote) }}">
                                                     <i class="bi bi-folder2-open me-2 text-primary"></i>
                                                     Gestionar
                                                 </a>
@@ -156,7 +157,9 @@
 
     @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
+(() => {
+const onPageReady = callback => document.addEventListener('livewire:navigated', callback, { once: true });
+onPageReady( function () {
     document.querySelectorAll('.toolbox-dropdown').forEach(function (dropdown) {
         const boton = dropdown.querySelector('[data-bs-toggle="dropdown"]');
         const menu = dropdown.querySelector('.toolbox-dropdown-menu');
@@ -214,6 +217,8 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 });
+
+})();
 </script>
     @endpush
 </x-app-layout>

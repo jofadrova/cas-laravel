@@ -19,7 +19,7 @@ class ProyeccionPrestamoRequest extends FormRequest
             'monto' => ['required', 'numeric', 'decimal:0,2', 'gt:0'],
             'plazo' => ['required', 'integer', 'gt:0'],
             'fecha' => ['required', 'date'],
-            'tipo_cambio' => ['nullable', 'numeric', 'gt:0'],
+            'tipo_cambio' => ['nullable', 'numeric', 'decimal:0,5', 'gt:0'],
         ];
     }
 

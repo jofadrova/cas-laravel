@@ -86,6 +86,33 @@ Route::middleware('auth')->group(function () {
     Route::get('/socios/{socio}/revincular', [SocioController::class, 'revincular'])->name('socios.revincular');
 
     Route::prefix('contabilidad')->name('contabilidad.')->group(function () {
+        Route::get('gestiones/{gestion}/cierre', [\App\Http\Controllers\ContaCierreController::class, 'show'])->middleware('permission:contabilidad.cierres.ver')->name('cierres.show');
+        Route::post('gestiones/{gestion}/cierre', [\App\Http\Controllers\ContaCierreController::class, 'store'])->middleware(['permission:contabilidad.cierres.ver', 'permission:contabilidad.cierres.ejecutar'])->name('cierres.store');
+        foreach (['balance-general', 'resultados'] as $estado) {
+            Route::get('estados/'.$estado, [\App\Http\Controllers\ContaEstadoFinancieroController::class, 'index'])
+                ->defaults('estado', $estado)->middleware('permission:contabilidad.estados.'.$estado)->name('estados.'.$estado);
+        }
+        foreach (['diario', 'mayor', 'auxiliares', 'balance'] as $libro) {
+            Route::get('libros/'.$libro, [\App\Http\Controllers\ContaLibroController::class, 'index'])
+                ->defaults('libro', $libro)->middleware('permission:contabilidad.libros.'.$libro)->name('libros.'.$libro);
+        }
+        Route::get('integracion', [\App\Http\Controllers\ContaIntegracionController::class, 'index'])->middleware('permission:contabilidad.integracion.ver')->name('integracion.index');
+        Route::get('integracion/configuracion', [\App\Http\Controllers\ContaIntegracionController::class, 'configuracion'])->middleware('permission:contabilidad.integracion.configurar')->name('integracion.configuracion');
+        Route::put('integracion/configuracion', [\App\Http\Controllers\ContaIntegracionController::class, 'guardarConfiguracion'])->middleware('permission:contabilidad.integracion.configurar')->name('integracion.guardar');
+        Route::post('integracion/generar', [\App\Http\Controllers\ContaIntegracionController::class, 'generar'])->middleware(['permission:contabilidad.integracion.generar', 'permission:contabilidad.comprobantes.ver'])->name('integracion.generar');
+        Route::get('gestiones/{gestion}/apertura', [\App\Http\Controllers\ContaComprobanteController::class, 'apertura'])->middleware('permission:contabilidad.comprobantes.editar')->name('gestiones.apertura');
+        Route::get('comprobantes', [\App\Http\Controllers\ContaComprobanteController::class, 'index'])->middleware('permission:contabilidad.comprobantes.ver')->name('comprobantes.index');
+        Route::get('comprobantes/create', [\App\Http\Controllers\ContaComprobanteController::class, 'create'])->middleware('permission:contabilidad.comprobantes.editar')->name('comprobantes.create');
+        Route::post('comprobantes', [\App\Http\Controllers\ContaComprobanteController::class, 'store'])->middleware('permission:contabilidad.comprobantes.editar')->name('comprobantes.store');
+        Route::get('comprobantes/{comprobante}/edit', [\App\Http\Controllers\ContaComprobanteController::class, 'edit'])->middleware('permission:contabilidad.comprobantes.editar')->name('comprobantes.edit');
+        Route::put('comprobantes/{comprobante}', [\App\Http\Controllers\ContaComprobanteController::class, 'update'])->middleware('permission:contabilidad.comprobantes.editar')->name('comprobantes.update');
+        Route::get('comprobantes/{comprobante}', [\App\Http\Controllers\ContaComprobanteController::class, 'show'])->middleware('permission:contabilidad.comprobantes.ver')->name('comprobantes.show');
+        Route::post('comprobantes/{comprobante}/contabilizar', [\App\Http\Controllers\ContaComprobanteController::class, 'contabilizar'])->middleware('permission:contabilidad.comprobantes.contabilizar')->name('comprobantes.contabilizar');
+        Route::post('comprobantes/{comprobante}/revertir', [\App\Http\Controllers\ContaComprobanteController::class, 'revertir'])->middleware('permission:contabilidad.comprobantes.revertir')->name('comprobantes.revertir');
+        Route::get('gestiones', [\App\Http\Controllers\ContaGestionController::class, 'index'])->name('gestiones.index');
+        Route::post('gestiones', [\App\Http\Controllers\ContaGestionController::class, 'store'])->name('gestiones.store');
+        Route::get('gestiones/{gestion}', [\App\Http\Controllers\ContaGestionController::class, 'show'])->name('gestiones.show');
+        Route::patch('gestiones/{gestion}/periodos/{periodo}', [\App\Http\Controllers\ContaGestionController::class, 'estado'])->name('gestiones.periodos.estado');
         Route::get('cuentas', [ContaCuentaController::class, 'index'])->name('cuentas.index');
         Route::get('cuentas/create', [ContaCuentaController::class, 'create'])->name('cuentas.create');
         Route::post('cuentas', [ContaCuentaController::class, 'store'])->name('cuentas.store');

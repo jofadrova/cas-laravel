@@ -82,7 +82,12 @@ class PrestamoController extends Controller
             ->orderBy('descripcion_tasa')
             ->get();
 
-        return view('prestamos.create', compact('tipos'));
+        $egresos = \App\Models\ContaComprobante::where('tipo', 'EGRESO')
+            ->where('estado', 'CONTABILIZADO')->whereNull('integracion_id')
+            ->whereNull('reversion_de_id')->whereNotNull('numero')
+            ->withSum('detalles as importe', 'debe')->orderByDesc('fecha')->orderByDesc('id')->get();
+
+        return view('prestamos.create', compact('tipos', 'egresos'));
     }
 
     public function validarSolicitud(Request $request)
@@ -141,6 +146,11 @@ class PrestamoController extends Controller
         $service->consolidar(
             $request->validated()
         );
+
+        if ($request->expectsJson()) {
+            $request->session()->flash('success', 'Préstamo guardado y consolidado correctamente.');
+            return response()->json(['redirect' => route('prestamos.index')]);
+        }
 
         return redirect()
             ->route('prestamos.index')
@@ -251,6 +261,11 @@ class PrestamoController extends Controller
             abort(403, 'La edición de este préstamo está bloqueada.');
         }
         $service->actualizar($prestamo, $request->validated());
+
+        if ($request->expectsJson()) {
+            $request->session()->flash('success', 'Préstamo actualizado correctamente.');
+            return response()->json(['redirect' => route('prestamos.index')]);
+        }
 
         return redirect()
             ->route('prestamos.index')

@@ -1,4 +1,5 @@
 import { confirmarOperacion } from '../scas/confirmacion';
+import { enviarFormulario } from '../scas/procesos';
 
 export function iniciarReprogramacionPrestamo() {
     const formulario = document.getElementById('formReprogramacionPrestamo');
@@ -87,7 +88,7 @@ export function iniciarReprogramacionPrestamo() {
         });
 
         if (confirmado) {
-            formulario.submit();
+            enviarFormulario(formulario);
         }
     });
 

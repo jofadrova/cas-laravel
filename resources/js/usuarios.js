@@ -1,6 +1,6 @@
 import * as bootstrap from "bootstrap";
 
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("livewire:navigated", function () {
     /*
      * Modal Alta Usuario
      */

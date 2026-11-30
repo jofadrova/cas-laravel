@@ -101,10 +101,10 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1" aria-hidden="true"></i> 
                         Cancelar
                     </button>
-                    <form
+<form data-process-confirmation="custom" data-process-busy="Limpiar archivos de certificados de aportes…" novalidate
                         id="formLimpiarOtrosAportes"
                         method="POST"
                         action="{{ route('procesamiento-mensual.lotes.certificados.otros.limpiar', $lote) }}"
@@ -122,7 +122,9 @@
 
     @push('scripts')
         <script>
-            document.addEventListener('DOMContentLoaded', function () {
+(() => {
+const onPageReady = callback => document.addEventListener('livewire:navigated', callback, { once: true });
+onPageReady( function () {
                 const formulario = document.getElementById('formLimpiarOtrosAportes');
                 const boton = document.getElementById('btnConfirmarLimpiarOtrosAportes');
 
@@ -131,7 +133,9 @@
                     boton.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Eliminando...';
                 });
             });
-        </script>
+        
+})();
+</script>
     @endpush
 @endif
 
@@ -139,7 +143,7 @@
     <div class="modal fade" id="modalOtroArchivoAporte" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content border-0 shadow">
-                <form id="formOtroArchivoAporte" method="POST"
+<form data-process-busy="Importar archivos de certificados de aportes…" data-confirm-title="Importar archivos de certificados de aportes" data-confirm-message="Se importarán los archivos seleccionados al lote de certificados de aportes y se actualizará su consolidación." novalidate id="formOtroArchivoAporte" method="POST"
                     action="{{ route('procesamiento-mensual.lotes.certificados.otros.store', $lote) }}"
                     enctype="multipart/form-data">
                     @csrf
@@ -208,7 +212,7 @@
                         </div>
                     </div>
                     <div class="modal-footer bg-white position-sticky bottom-0">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1" aria-hidden="true"></i> Cancelar</button>
                         <button id="btnGuardarOtroAporte" type="submit" class="btn btn-success" disabled>
                             <i class="bi bi-check-circle-fill me-1"></i>Confirmar e incorporar
                         </button>
@@ -220,7 +224,9 @@
 
     @push('scripts')
         <script>
-            document.addEventListener('DOMContentLoaded', function () {
+(() => {
+const onPageReady = callback => document.addEventListener('livewire:navigated', callback, { once: true });
+onPageReady( function () {
                 const formulario = document.getElementById('formOtroArchivoAporte');
                 const archivo = document.getElementById('archivoOtroAporte');
                 const botonPreview = document.getElementById('btnPreviewOtroAporte');
@@ -254,6 +260,8 @@
                     }
 
                     botonPreview.disabled = true;
+                    const textoPreview = botonPreview.innerHTML;
+                    botonPreview.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Previsualizando…';
                     errores.classList.add('d-none');
                     const datosFormulario = new FormData();
                     datosFormulario.append('archivo', archivo.files[0]);
@@ -303,6 +311,7 @@
                         mostrarErrores(['No fue posible comunicarse con el servidor.']);
                     } finally {
                         botonPreview.disabled = false;
+                        botonPreview.innerHTML = textoPreview;
                     }
                 });
 
@@ -311,6 +320,8 @@
                     botonGuardar.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Incorporando...';
                 });
             });
-        </script>
+        
+})();
+</script>
     @endpush
 @endif

@@ -18,7 +18,7 @@
 
     <ul class="nav flex-column sidebar-navigation">
         <li class="nav-item">
-            <a href="{{ route('dashboard') }}"
+            <a wire:navigate href="{{ route('dashboard') }}"
                 class="nav-link text-white {{ request()->routeIs('dashboard') ? 'active-menu' : '' }}">
                 <i class="bi bi-speedometer2 me-2"></i>
                 <span><strong>Dashboard</strong></span>
@@ -37,7 +37,7 @@
                 <ul class="nav flex-column sidebar-submenu">
                     @can('usuarios.ver')
                         <li class="nav-item">
-                            <a href="{{ route('usuarios.index') }}"
+                            <a wire:navigate href="{{ route('usuarios.index') }}"
                                 class="nav-link text-white {{ request()->routeIs('usuarios.*') ? 'active-menu' : '' }}">
                                 <i class="bi bi-people-fill me-2"></i><span>Usuarios</span>
                             </a>
@@ -45,7 +45,7 @@
                     @endcan
                     @can('roles.ver')
                         <li class="nav-item">
-                            <a href="{{ route('roles.index') }}"
+                            <a wire:navigate href="{{ route('roles.index') }}"
                                 class="nav-link text-white {{ request()->routeIs('roles.*') ? 'active-menu' : '' }}">
                                 <i class="bi bi-person-badge-fill me-2"></i><span>Roles</span>
                             </a>
@@ -53,7 +53,7 @@
                     @endcan
                     @can('permisos.ver')
                         <li class="nav-item">
-                            <a href="{{ route('permisos.index') }}"
+                            <a wire:navigate href="{{ route('permisos.index') }}"
                                 class="nav-link text-white {{ request()->routeIs('permisos.*') ? 'active-menu' : '' }}">
                                 <i class="bi bi-shield-lock-fill me-2"></i><span>Permisos</span>
                             </a>
@@ -75,7 +75,7 @@
                 <ul class="nav flex-column sidebar-submenu">
                     @can('socios.ver')
                         <li class="nav-item">
-                            <a href="{{ route('socios.index') }}"
+                            <a wire:navigate href="{{ route('socios.index') }}"
                                 class="nav-link text-white {{ request()->routeIs('socios.index', 'socios.create', 'socios.store', 'socios.show', 'socios.edit', 'socios.update') ? 'active-menu' : '' }}">
                                 <i class="bi bi-people me-2"></i><span>Gestión de Socios</span>
                             </a>
@@ -83,7 +83,7 @@
                     @endcan
                     @can('socios.reportes')
                         <li class="nav-item">
-                            <a href="{{ route('socios.reportes') }}"
+                            <a wire:navigate href="{{ route('socios.reportes') }}"
                                 class="nav-link text-white {{ request()->routeIs('socios.reportes') ? 'active-menu' : '' }}">
                                 <i class="bi bi-file-earmark-bar-graph me-2"></i><span>Reporte Socios</span>
                             </a>
@@ -103,25 +103,25 @@
             <div id="sidebarPrestamos" class="collapse {{ $prestamosActiva ? 'show' : '' }}">
                 <ul class="nav flex-column sidebar-submenu">
                     <li class="nav-item">
-                        <a href="{{ route('prestamos.index') }}"
+                        <a wire:navigate href="{{ route('prestamos.index') }}"
                             class="nav-link text-white {{ request()->routeIs('prestamos.index', 'prestamos.create', 'prestamos.store', 'prestamos.edit', 'prestamos.update', 'prestamos.detalle', 'prestamos.pagos', 'prestamos.pagos.*', 'prestamos.refinanciamiento', 'prestamos.refinanciamiento.*', 'prestamos.amortizacion-capital', 'prestamos.amortizacion-capital.*') ? 'active-menu' : '' }}">
                             <i class="bi bi-cash-coin me-2"></i><span>Gestión de Préstamos</span>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="{{ route('prestamos.tipos.index') }}"
+                        <a wire:navigate href="{{ route('prestamos.tipos.index') }}"
                             class="nav-link text-white {{ request()->routeIs('prestamos.tipos.*') ? 'active-menu' : '' }}">
                             <i class="bi bi-tags me-2"></i><span>Tipo de Préstamos</span>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="{{ route('prestamos.proyeccion') }}"
+                        <a wire:navigate href="{{ route('prestamos.proyeccion') }}"
                             class="nav-link text-white {{ request()->routeIs('prestamos.proyeccion*') ? 'active-menu' : '' }}">
                             <i class="bi bi-graph-up-arrow me-2"></i><span>Proyección de Préstamos</span>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="{{ route('prestamos.depositos') }}"
+                        <a wire:navigate href="{{ route('prestamos.depositos') }}"
                             class="nav-link text-white {{ request()->routeIs('prestamos.depositos') ? 'active-menu' : '' }}">
                             <i class="bi bi-piggy-bank me-2"></i><span>Registro de Depósitos</span>
                         </a>
@@ -141,13 +141,13 @@
             <div id="sidebarProcesamiento" class="collapse {{ $procesamientoActivo ? 'show' : '' }}">
                 <ul class="nav flex-column sidebar-submenu">
                     <li class="nav-item">
-                        <a href="{{ route('procesamiento-mensual.lotes.index') }}"
+                        <a wire:navigate href="{{ route('procesamiento-mensual.lotes.index') }}"
                             class="nav-link text-white {{ request()->routeIs('procesamiento-mensual.lotes.*') ? 'active-menu' : '' }}">
                             <i class="bi bi-calendar2-check me-2"></i><span>Recepción Mensual</span>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="{{ route('procesamiento-mensual.envios-mensuales.index') }}"
+                        <a wire:navigate href="{{ route('procesamiento-mensual.envios-mensuales.index') }}"
                             class="nav-link text-white {{ request()->routeIs('procesamiento-mensual.envios-mensuales.*') ? 'active-menu' : '' }}">
                             <i class="bi bi-send me-2"></i><span>Envíos mensuales</span>
                         </a>
@@ -167,11 +167,35 @@
             <div id="sidebarContabilidad" class="collapse {{ $contabilidadActiva ? 'show' : '' }}">
                 <ul class="nav flex-column sidebar-submenu">
                     <li class="nav-item">
-                        <a href="{{ route('contabilidad.cuentas.index') }}"
+                        <a wire:navigate href="{{ route('contabilidad.cuentas.index') }}"
                             class="nav-link text-white {{ request()->routeIs('contabilidad.cuentas.*') ? 'active-menu' : '' }}">
                             <i class="bi bi-diagram-3 me-2"></i><span>Nomenclatura de cuentas</span>
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a wire:navigate href="{{ route('contabilidad.gestiones.index') }}" class="nav-link text-white {{ request()->routeIs('contabilidad.gestiones.*') ? 'active-menu' : '' }}">
+                            <i class="bi bi-calendar3 me-2"></i><span>Gestiones y períodos</span>
+                        </a>
+                    </li>
+                    @can('contabilidad.integracion.configurar')
+                    <li class="nav-item"><a wire:navigate href="{{ route('contabilidad.integracion.configuracion') }}" class="nav-link text-white {{ request()->routeIs('contabilidad.integracion.configuracion') ? 'active-menu' : '' }}"><i class="bi bi-gear me-2"></i><span>Configuración de integración</span></a></li>
+                    @endcan
+                    @can('contabilidad.integracion.ver')
+                    <li class="nav-item"><a wire:navigate href="{{ route('contabilidad.integracion.index') }}" class="nav-link text-white {{ request()->routeIs('contabilidad.integracion.index') ? 'active-menu' : '' }}"><i class="bi bi-arrow-left-right me-2"></i><span>Operaciones pendientes</span></a></li>
+                    @endcan
+                    @can('contabilidad.comprobantes.ver')
+                    <li class="nav-item"><a wire:navigate href="{{ route('contabilidad.comprobantes.index') }}" class="nav-link text-white {{ request()->routeIs('contabilidad.comprobantes.*') ? 'active-menu' : '' }}"><i class="bi bi-journal-text me-2"></i><span>Comprobantes</span></a></li>
+                    @endcan
+                    @foreach(\App\Http\Controllers\ContaLibroController::REPORTES as $libro => $titulo)
+                        @can('contabilidad.libros.'.$libro)
+                            <li class="nav-item"><a wire:navigate href="{{ route('contabilidad.libros.'.$libro) }}" class="nav-link text-white {{ request()->routeIs('contabilidad.libros.'.$libro) ? 'active-menu' : '' }}"><i class="bi bi-journal-bookmark me-2"></i><span>{{ $titulo }}</span></a></li>
+                        @endcan
+                    @endforeach
+                    @foreach(\App\Http\Controllers\ContaEstadoFinancieroController::REPORTES as $estadoFinanciero => $titulo)
+                        @can('contabilidad.estados.'.$estadoFinanciero)
+                            <li class="nav-item"><a wire:navigate href="{{ route('contabilidad.estados.'.$estadoFinanciero) }}" class="nav-link text-white {{ request()->routeIs('contabilidad.estados.'.$estadoFinanciero) ? 'active-menu' : '' }}"><i class="bi bi-file-earmark-bar-graph me-2"></i><span>{{ $titulo }}</span></a></li>
+                        @endcan
+                    @endforeach
                 </ul>
             </div>
         </li>

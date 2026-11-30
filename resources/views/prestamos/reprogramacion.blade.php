@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-validation-errors />
     <x-slot name="header">Reprogramar Préstamo</x-slot>
 
     @php
@@ -63,7 +64,7 @@
         </div>
     </div>
 
-    <form id="formReprogramacionPrestamo" method="POST"
+<form data-process-busy="Reprogramando préstamo…" data-process-confirmation="custom" id="formReprogramacionPrestamo" method="POST"
         action="{{ route('prestamos.reprogramacion.store', $prestamo) }}"
         novalidate
         data-moneda="{{ $moneda }}"
@@ -133,7 +134,7 @@
                         </div>
                     </div>
                     <div class="card-footer d-flex justify-content-end gap-2">
-                        <a href="{{ route('prestamos.index') }}" class="btn btn-secondary">
+                        <a wire:navigate href="{{ route('prestamos.index') }}" class="btn btn-secondary">
                             <i class="bi bi-x-circle me-1"></i>Cancelar
                         </a>
                         <button type="submit" class="btn btn-success">

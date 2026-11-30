@@ -118,7 +118,9 @@
 </div>
 </x-app-layout>
 <script>
-document.addEventListener('DOMContentLoaded', () => {
+(() => {
+const onPageReady = callback => document.addEventListener('livewire:navigated', callback, { once: true });
+onPageReady( () => {
 
     initDashboard(@json($history->map(fn ($item) => [
         'date' => $item->rate_date->format('Y-m-d'),
@@ -126,4 +128,6 @@ document.addEventListener('DOMContentLoaded', () => {
     ])->values()));
 
 });
+
+})();
 </script>

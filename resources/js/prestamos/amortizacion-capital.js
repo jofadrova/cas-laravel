@@ -1,4 +1,5 @@
 import { confirmarOperacion } from '../scas/confirmacion';
+import { enviarFormulario } from '../scas/procesos';
 
 export function iniciarAmortizacionCapital() {
     const formulario = document.getElementById('formAmortizacionCapital');
@@ -262,7 +263,7 @@ export function iniciarAmortizacionCapital() {
         });
 
         if (confirmado) {
-            formulario.submit();
+            enviarFormulario(formulario);
         }
     });
 

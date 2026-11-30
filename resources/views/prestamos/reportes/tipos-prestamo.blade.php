@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-validation-errors />
     <x-slot name="header">Reporte Ejecutivo por Tipo de Préstamo</x-slot>
     <div class="container-fluid px-0">
         <div class="report-hero shadow-sm mb-4">
@@ -18,7 +19,7 @@
                     </div>
                 </div>
                 <div class="col-lg-4 text-lg-end">
-                    <a href="{{ route('socios.reportes') }}"
+                    <a wire:navigate href="{{ route('socios.reportes') }}"
                        class="btn btn-light">
                         <i class="fas fa-arrow-left me-1"></i>
                         Volver a reportes
@@ -28,7 +29,7 @@
         </div>
         <div class="card border-0 shadow-sm mb-4">
             <div class="card-body p-4">
-                <form method="GET" action="{{ route('prestamos.reportes.tipos-prestamo') }}"class="row g-3 align-items-end">
+<form data-process-busy="Consultando información…" data-process-confirmation="query" novalidate method="GET" action="{{ route('prestamos.reportes.tipos-prestamo') }}"class="row g-3 align-items-end">
                     <div class="col-md-4">
                         <label for="gestion" class="form-label fw-semibold">Gestión</label>
                         <select name="gestion" id="gestion"class="form-select">
@@ -538,7 +539,9 @@
     @endpush
     @push('scripts')
         <script>
-            document.addEventListener('DOMContentLoaded', function () {
+(() => {
+const onPageReady = callback => document.addEventListener('livewire:navigated', callback, { once: true });
+onPageReady( function () {
                 const simboloMoneda = @json($simboloMoneda ?? '');
                 const labelsTipos = @json($graficoTipos['labels']);
                 const montosTipos = @json($graficoTipos['montos']);
@@ -664,6 +667,8 @@
                     });
                 }
             });
-        </script>
+        
+})();
+</script>
     @endpush
 </x-app-layout>

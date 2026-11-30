@@ -1,4 +1,5 @@
 import { confirmarOperacion } from '../scas/confirmacion';
+import { enviarFormulario } from '../scas/procesos';
 
 export function iniciarRefinanciamiento() {
     const formulario = document.getElementById('formRefinanciamiento');
@@ -201,7 +202,7 @@ export function iniciarRefinanciamiento() {
         });
 
         if (confirmado) {
-            formulario.submit();
+            enviarFormulario(formulario);
         }
     });
 

@@ -55,6 +55,14 @@ class Prestamo extends Model
         );
     }
 
+    public function getNumeroAsientoAttribute(): string
+    {
+        $numero = \Illuminate\Support\Facades\DB::table('conta_integracion_operaciones as o')
+            ->join('conta_comprobantes as c', 'c.id', '=', 'o.comprobante_id')
+            ->where('o.operacion', 'PRESTAMO')->where('o.origen_id', $this->getKey())->value('c.numero');
+        return $numero ?? 'EG-'.$this->asiento;
+    }
+
     public function tipo()
     {
         return $this->belongsTo(

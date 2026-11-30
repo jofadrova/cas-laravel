@@ -62,6 +62,10 @@ class RoleController extends Controller
 
     public function guardarUsuarios(Request $request,Role $role)
     {
+        $request->validate([
+            'usuarios' => ['nullable', 'array'],
+            'usuarios.*' => ['required', 'integer', 'distinct', 'exists:users,id'],
+        ]);
         $usuarios = User::all();
 
         foreach ($usuarios as $usuario) {
@@ -96,6 +100,10 @@ class RoleController extends Controller
 
     public function guardarPermisos(Request $request,Role $role)
     {
+        $request->validate([
+            'permisos' => ['nullable', 'array'],
+            'permisos.*' => ['required', 'string', 'distinct', 'exists:permissions,name'],
+        ]);
         $role->syncPermissions($request->permisos ?? []);
         return redirect()
             ->route('roles.index')

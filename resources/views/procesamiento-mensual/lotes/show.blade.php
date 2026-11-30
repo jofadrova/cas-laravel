@@ -59,7 +59,7 @@
                             <div class="col-md-4">
                                 <div class="text-muted small">Lote enviado de origen</div>
                                 @if($lote->envioMensual)
-                                    <a class="fw-semibold" href="{{ route('procesamiento-mensual.envios-mensuales.show', $lote->envioMensual) }}">{{ $lote->envioMensual->codigo }}</a>
+                                    <a wire:navigate class="fw-semibold" href="{{ route('procesamiento-mensual.envios-mensuales.show', $lote->envioMensual) }}">{{ $lote->envioMensual->codigo }}</a>
                                 @else
                                     <div class="fw-semibold text-muted">Histórico sin vínculo</div>
                                 @endif

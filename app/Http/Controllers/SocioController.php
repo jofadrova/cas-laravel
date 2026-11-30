@@ -609,6 +609,7 @@ class SocioController extends Controller
 
     public function cambiarEstado(Request $request, Socio $socio)
     {
+        $request->validate(['estado' => ['required', 'in:AC,BA']]);
         $socio->estado = $request->estado;
 
         $socio->save();

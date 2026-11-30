@@ -1,4 +1,5 @@
 import { confirmarOperacion } from '../scas/confirmacion';
+import { enviarFormulario } from '../scas/procesos';
 
 export default class PrestamoGarantes {
     constructor() {
@@ -23,10 +24,6 @@ export default class PrestamoGarantes {
 
         this.form.addEventListener('submit', async (e) => {
             e.preventDefault();
-
-            if (!this.validarFormulario()) {
-                return;
-            }
 
             const cambios = [];
 
@@ -53,15 +50,9 @@ export default class PrestamoGarantes {
             });
 
             if (confirmado) {
-                this.form.submit();
+                enviarFormulario(this.form);
             }
         });
-
-        this.modal = new bootstrap.Modal(
-            document.getElementById('modalValidacion')
-        );
-
-        this.lblMensaje = document.getElementById('mensajeValidacion');
     }
 
     eventos() {
@@ -99,12 +90,6 @@ export default class PrestamoGarantes {
         }
        
     }
-    mostrarError(mensaje) {
-
-        this.lblMensaje.textContent = mensaje;
-        this.modal.show();
-
-    }
 
     nombreGarante(nombreCampo) {
         return document.querySelector(`input[name="${nombreCampo}"]`)
@@ -112,119 +97,4 @@ export default class PrestamoGarantes {
             ?.querySelector('.scas-nombre')
             ?.textContent.trim() || 'Sin seleccionar';
     }
-
-    validarFormulario() {
-        console.log({
-            chk1: this.chkGarante1.checked,
-            chk2: this.chkGarante2.checked,
-            g1: document.querySelector('input[name="id_garante1"]').value,
-            g2: document.querySelector('input[name="id_garante2"]').value
-        });
-        if (!this.chkGarante1.checked && !this.chkGarante2.checked) {
-            this.mostrarError(
-                'Debe seleccionar al menos un garante para cambiar.'
-            );
-            return false;
-        }
-        // Nuevo garante 1 obligatorio
-
-        if (this.chkGarante1.checked) {
-            const idGarante1 = document.querySelector(
-                'input[name="id_garante1"]'
-            ).value.trim();
-
-            if (!idGarante1) {
-
-                this.mostrarError('Debe seleccionar el nuevo garante 1.');
-                return false;
-            }
-
-        }
-        if (this.chkGarante2.checked) {
-            const idGarante2 = document.querySelector(
-                'input[name="id_garante2"]'
-            ).value.trim();
-            if (!idGarante2) {
-                this.mostrarError(
-                    'Debe seleccionar el nuevo garante 2.'
-                );
-                return false;
-            }
-        }
-        if (this.chkGarante1.checked) {
-            const idGarante1 = document.querySelector(
-                'input[name="id_garante1"]'
-            ).value.trim();
-            if (idGarante1 == this.idSocio) {
-                this.mostrarError(
-                    'El asociado solicitante no puede ser garante de su propio préstamo.'
-                );
-                return false;
-            }
-        }
-        if (this.chkGarante2.checked) {
-            const idGarante2 = document.querySelector(
-                'input[name="id_garante2"]'
-            ).value.trim();
-            if (idGarante2 == this.idSocio) {
-                this.mostrarError(
-                    'El asociado solicitante no puede ser garante de su propio préstamo.'
-                );
-                return false;
-            }
-        }
-        if (this.chkGarante1.checked) {
-            const idGarante1 = document.querySelector(
-                'input[name="id_garante1"]'
-            ).value.trim();
-            if (idGarante1 == this.garante1Original  || idGarante1 == this.garante2Original) {
-
-                this.mostrarError(
-                    'Debe seleccionar un garante diferente al garante actual.'
-                );
-
-                return false;
-            }
-        }
-        if (this.chkGarante2.checked) {
-            const idGarante2 = document.querySelector(
-                'input[name="id_garante2"]'
-            ).value.trim();
-
-            if (idGarante2 == this.garante2Original || idGarante2 == this.garante1Original) {
-
-                this.mostrarError(
-                    'Debe seleccionar un garante diferente al garante actual.'
-                );
-                return false;
-            }
-        }
-
-        // Los dos nuevos garantes no pueden ser la misma persona
-
-        if (this.chkGarante1.checked && this.chkGarante2.checked) {
-
-            const idGarante1 = document.querySelector(
-                'input[name="id_garante1"]'
-            ).value.trim();
-
-            const idGarante2 = document.querySelector(
-                'input[name="id_garante2"]'
-            ).value.trim();
-
-            if (idGarante1 == idGarante2) {
-
-                this.mostrarError(
-                    'Los nuevos garantes deben ser asociados diferentes.'
-                );
-
-                return false;
-
-            }
-
-        }
-      
-        return true;
-    }
-
 }

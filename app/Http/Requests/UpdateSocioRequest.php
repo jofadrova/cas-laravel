@@ -26,11 +26,11 @@ class UpdateSocioRequest extends FormRequest
         return [
 
             // DATOS PERSONALES
-            'nombres'       => 'required|string|min:3',
-            'paterno'       => 'required|string|min:3',
-            'materno'       => 'nullable|string|min:3',
+            'nombres'       => 'required|string|min:3|max:35',
+            'paterno'       => 'required|string|min:3|max:35',
+            'materno'       => 'nullable|string|min:3|max:35',
 
-            'nro_doc'       => ['required', 'string', 'min:5', Rule::unique('socios', 'nro_doc')->ignore($this->route('socio'))],
+            'nro_doc'       => ['required', 'string', 'min:5', 'max:15', Rule::unique('socios', 'nro_doc')->ignore($this->route('socio'))],
             'expedido'      => 'required|string|max:2',
 
             'sexo'          => 'required|string|max:1',
@@ -54,18 +54,18 @@ class UpdateSocioRequest extends FormRequest
             'id_grado'      => 'required|integer',
             'id_diplomado'  => 'required|integer',
 
-            'salario'       => 'required|numeric|min:0',
+            'salario'       => 'required|numeric|decimal:0,2|min:0|max:99999.99',
 
             // RESIDENCIA
             'departamento'  => 'required|string|max:10',
-            'ciudad'   => 'required|string|min:4',
+            'ciudad'   => 'required|string|min:4|max:50',
 
-            'zona'          => 'required|string|min:5',
-            'calle'         => 'required|string|min:4',
+            'zona'          => 'required|string|min:5|max:50',
+            'calle'         => 'required|string|min:4|max:50',
 
-            'nro'           => 'nullable|string|max:8',
+            'nro'           => 'nullable|string|max:5',
 
-            'telefono'      => 'required|string|min:8',
+            'telefono'      => 'required|string|min:8|max:8',
 
             'correo'        => 'nullable|email|max:100',
 
@@ -77,6 +77,14 @@ class UpdateSocioRequest extends FormRequest
             'solicitud'         => 'required|in:FA,FI,OB',
             'afiliacion_afcoop' => 'nullable|boolean',
             'fotocopia_ci'      => 'nullable|boolean',
+            'dependientes' => 'nullable|array',
+            'dependientes.*.nombres' => 'required|string|max:35',
+            'dependientes.*.paterno' => 'nullable|string|max:35',
+            'dependientes.*.materno' => 'nullable|string|max:35',
+            'dependientes.*.ci' => 'required|string|max:15',
+            'dependientes.*.exp' => 'required|string|max:2',
+            'dependientes.*.parentesco' => 'required|string|max:2',
+            'dependientes.*.porcentaje' => 'required|numeric|between:-999.99,999.99',
         ];
     }
 

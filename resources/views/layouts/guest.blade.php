@@ -13,12 +13,22 @@
     ])
 
     <link rel="stylesheet" href="{{ asset('assets/css/login.css') }}">
+    @livewireStyles
 </head>
 
 <body>
 
-    @yield('content')
+    @isset($slot)
+        <div class="container py-4">
+            <x-validation-errors />
+            {{ $slot }}
+        </div>
+    @else
+        @yield('content')
+    @endisset
 
+    @include('layouts.confirmacion')
+    @livewireScriptConfig
 </body>
 
 </html>

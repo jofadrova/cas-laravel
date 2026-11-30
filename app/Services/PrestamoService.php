@@ -20,10 +20,45 @@ class PrestamoService
 
             $this->validarDatos($datos, $tasa);
 
+            $egreso = $this->egresoDisponible($datos, $tasa);
+            // Mantener el correlativo en el campo legacy; el vínculo guarda la identidad completa.
+            $datos['asiento'] = (string) $egreso->correlativo;
             $prestamo = $this->guardarSolicitud(null,$datos, $tasa);
             $this->guardarCuotas($prestamo, json_decode($datos['cronograma'], true));
+            $this->enlazarEgreso($prestamo, $egreso);
             return $prestamo;
         });
+    }
+
+    private function egresoDisponible(array $datos, Tasa $tasa): \App\Models\ContaComprobante
+    {
+        $egreso = \App\Models\ContaComprobante::whereKey($datos['asiento'])->lockForUpdate()->first();
+        if (!$egreso || $egreso->tipo !== 'EGRESO' || $egreso->estado !== 'CONTABILIZADO'
+            || $egreso->integracion_id || $egreso->reversion_de_id || !$egreso->numero) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['asiento' => 'El egreso ya no está disponible. Seleccione otro comprobante contabilizado.']);
+        }
+        $moneda = $tasa->tipo_moneda === 'SU' ? 'U' : 'B';
+        if ($egreso->moneda !== $moneda || (int) round($egreso->detalles()->sum('debe') * 100) !== (int) round($datos['monto'] * 100)) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['asiento' => 'La moneda y el importe del egreso deben coincidir con los del préstamo.']);
+        }
+        if ($moneda === 'U' && round((float) $egreso->tipo_cambio, 5) !== round((float) $datos['tipo_cambio'], 5)) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['tipo_cambio' => 'El tipo de cambio debe coincidir con el del egreso: '.$egreso->tipo_cambio.'.']);
+        }
+        return $egreso;
+    }
+
+    private function enlazarEgreso(Prestamo $prestamo, \App\Models\ContaComprobante $egreso): void
+    {
+        $integracionId = DB::table('conta_integracion_operaciones')->insertGetId([
+            'operacion' => 'PRESTAMO', 'origen_id' => $prestamo->getKey(), 'comprobante_id' => $egreso->id,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $egreso->update(['integracion_id' => $integracionId, 'origen_datos' => app(IntegracionContableService::class)->datos('PRESTAMO', $prestamo->getKey())]);
+        DB::table('conta_comprobante_eventos')->insert([
+            'comprobante_id' => $egreso->id, 'usuario_id' => Auth::id(), 'accion' => 'VINCULADO',
+            'motivo' => 'Egreso existente vinculado al préstamo #'.$prestamo->getKey().' · Solicitud '.$prestamo->nro_solicitud,
+            'created_at' => now(),
+        ]);
     }
 
     private function guardarSolicitud(?Prestamo $prestamo, array $datos, Tasa $tasa): Prestamo
@@ -125,6 +160,9 @@ class PrestamoService
     {
         return DB::transaction(function () use ($prestamo, $datos) {
 
+            if (DB::table('conta_integracion_operaciones')->where('operacion', 'PRESTAMO')->where('origen_id', $prestamo->getKey())->exists()) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['asiento' => 'El préstamo tiene un comprobante vinculado. No se permite modificar sus datos financieros desde este formulario.']);
+            }
             $tasa = Tasa::findOrFail($datos['tipo_prestamo']);
             $this->validarDatos($datos, $tasa);
             $prestamo = $this->guardarSolicitud($prestamo,$datos,$tasa);

@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-validation-errors />
     <x-slot name="header">Proyección de Préstamos</x-slot>
 
     <div id="proyeccionPrestamo"
@@ -16,7 +17,7 @@
                 <i class="bi bi-calculator me-2"></i>Datos de la proyección
             </div>
             <div class="card-body">
-                <form id="formProyeccionPrestamo" novalidate>
+<form data-process-busy="Calculando proyección…" data-process-confirmation="query" id="formProyeccionPrestamo" novalidate>
                     @csrf
                     <div class="row g-4">
                         <div class="col-lg-4">
@@ -48,7 +49,7 @@
                             <label for="proyeccionMonto" class="form-label">Monto</label>
                             <div class="input-group">
                                 <span id="proyeccionMoneda" class="input-group-text">-</span>
-                                <input id="proyeccionMonto" name="monto" type="number" step="0.01" class="form-control">
+                                <input id="proyeccionMonto" name="monto" type="number" class="form-control">
                             </div>
                             <small id="proyeccionMontoMax" class="text-muted"></small>
                             <div class="invalid-feedback" data-error="monto"></div>
@@ -64,8 +65,7 @@
                         <div id="grupoTipoCambio" class="col-lg-2 col-md-4">
                             <label for="proyeccionTipoCambio" class="form-label">Tipo de cambio</label>
                             <div class="input-group">
-                                <input id="proyeccionTipoCambio" name="tipo_cambio" type="number"
-                                    step="0.00001" class="form-control">
+                                <input id="proyeccionTipoCambio" name="tipo_cambio" type="number" class="form-control">
                                 <button id="actualizarTipoCambioProyeccion" type="button"
                                     class="btn btn-outline-secondary" title="Consultar cotización oficial">
                                     <i class="bi bi-arrow-clockwise"></i>
@@ -91,7 +91,7 @@
                         <button id="imprimirProyeccion" type="button" class="btn btn-primary" disabled>
                             <i class="bi bi-printer me-1"></i>Imprimir reporte
                         </button>
-                         <a href="{{ route('prestamos.index') }}" class="btn btn-secondary">
+                         <a wire:navigate href="{{ route('prestamos.index') }}" class="btn btn-secondary">
                             <i class="bi bi-x-circle me-1"></i>Cancelar
                         </a>
                     </div>
@@ -139,7 +139,7 @@
             </div>
         </div>
 
-        <form id="formReporteProyeccion" method="POST" target="_blank" action="{{ route('prestamos.proyeccion.reporte') }}" class="d-none">
+<form data-process-busy="Generando reporte…" data-process-confirmation="query" novalidate id="formReporteProyeccion" method="POST" target="_blank" action="{{ route('prestamos.proyeccion.reporte') }}" class="d-none">
             @csrf
             <input name="tipo_prestamo"><input name="fecha"><input name="monto">
             <input name="plazo"><input name="tipo_cambio">

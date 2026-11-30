@@ -1,4 +1,5 @@
 import { confirmarOperacion } from '../scas/confirmacion';
+import { enviarFormulario } from '../scas/procesos';
 
 export function iniciarPagos() {
     const formulario = document.getElementById('formPagoCuotas');
@@ -163,7 +164,7 @@ export function iniciarPagos() {
         });
 
         if (confirmado) {
-            formulario.submit();
+            enviarFormulario(formulario);
         }
     });
 
@@ -292,7 +293,7 @@ export function iniciarPagos() {
         });
 
         if (confirmado) {
-            formularioTotal.submit();
+            enviarFormulario(formularioTotal);
         }
     });
 }

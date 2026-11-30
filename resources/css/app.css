@@ -324,3 +324,65 @@ main {
     border-radius: 0.4rem 0.4rem 0 0;
     font-weight: 600;
 }
+
+/* Loan application: keep the complete summary reachable on small screens. */
+/* Controles y acciones: misma línea gráfica, sin alturas rígidas para el texto. */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: normal;
+}
+.btn > i, .btn > svg, .btn > .spinner-border { flex-shrink: 0; }
+form .form-control, form .form-select, form .input-group { min-width: 0; }
+/* Bootstrap ya aporta el espacio vertical con sus gutters: no duplicarlo con gap. */
+form .scas-form-row, form.scas-form-row {
+    --bs-gutter-y: 1rem;
+    row-gap: 0;
+    align-items: flex-start !important;
+}
+.scas-form-row > [class*="col"] {
+    align-self: auto !important;
+    /* Conserva las proporciones y el orden originales, ocupando el espacio libre.
+       El mínimo depende del contenedor, también con el menú lateral abierto. */
+    flex-grow: 1;
+    min-width: min(100%, 11rem);
+}
+.scas-form-row > .scas-form-action { padding-top: var(--scas-action-offset, 0); }
+form .input-group > .text-danger,
+form .input-group > .invalid-feedback { flex-basis: 100%; }
+.modal-footer { gap: .5rem; }
+@media (max-width: 575px) {
+    .modal-footer > form { max-width: 100%; }
+    .modal-footer .btn { max-width: 100%; }
+}
+
+@media (min-width: 1200px) {
+    .prestamo-resumen { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; }
+}
+#frmPrestamo .table { font-variant-numeric: tabular-nums; }
+#frmPrestamo textarea { resize: vertical; }
+
+/* New member registration: section navigation and a single final save. */
+.socio-registro { border: 1px solid #dce3de; box-shadow: none; }
+.socio-registro .socio-secciones { gap: .5rem; flex-wrap: wrap; padding: .75rem; background: #edf3ee; border: 1px solid #c8d7cb; border-radius: .5rem; }
+.socio-secciones .nav-item { flex-shrink: 0; }
+.socio-registro .socio-secciones .nav-link { white-space: normal; color: #244c30; background: #fff; border: 1px solid #b9cbbd; border-radius: .35rem; font-weight: 600; padding: .7rem 1rem; }
+.socio-registro .socio-secciones .nav-link.active { color: #fff; background: var(--scas-primary); border-color: var(--scas-primary); font-weight: 700; }
+.socio-registro .socio-secciones .nav-link:hover:not(.active) { background: #dcebdd; border-color: #598363; }
+.socio-registro .socio-secciones .socio-seccion-error { border-color: #b02a37; }
+.socio-registro .socio-secciones .active.socio-seccion-error::after { color: #fff; }
+.socio-registro .socio-error-enlace { color: #842029; background: #fff; border: 1px solid #b95059; font-weight: 600; }
+.socio-registro .socio-error-enlace:hover { background: #f9e6e8; color: #651820; }
+.socio-secciones .socio-seccion-error::after { content: ' · Revisar'; color: #a12424; font-size: .875rem; }
+.socio-acciones { position: sticky; bottom: 0; background: #fff; padding: 1rem 0; border-top: 1px solid #dce3de; z-index: 5; }
+.socio-resumen-seccion { padding: 1.25rem 0; border-bottom: 1px solid #e1e6e2; }
+.socio-resumen-seccion dd { overflow-wrap: anywhere; }
+.socio-foto-vacia { width: 200px; min-height: 240px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; background: #f2f5f3; color: #526158; border-radius: .5rem; }
+.socio-foto-vacia i { font-size: 3rem; }
+#nuevoSocio :focus-visible { outline: 2px solid #14633e; outline-offset: 3px; }
+#nuevoSocio .form-control, #nuevoSocio .form-select { font-size: 1rem; }
+@media (max-width: 575px) {
+    .socio-acciones { position: static; }
+    .socio-acciones .btn { flex: 1 1 auto; }
+}

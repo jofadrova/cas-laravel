@@ -59,7 +59,7 @@
                             Las cargas y eliminaciones de archivos FVS están bloqueadas.
                         </div>
                     </div>
-                    <a href="{{ route('procesamiento-mensual.lotes.fvs.comparacion.index', $lote) }}" class="btn btn-outline-dark btn-sm">
+                    <a wire:navigate href="{{ route('procesamiento-mensual.lotes.fvs.comparacion.index', $lote) }}" class="btn btn-outline-dark btn-sm">
                         <i class="bi bi-eye me-1"></i>Consultar procesamiento
                     </a>
                 </div>
@@ -118,7 +118,7 @@
             </div>
             <div class="card-body">
                 @if($puedeCargar)
-                    <form
+<form data-process-busy="Importar archivos de FVS…" data-confirm-title="Importar archivos de FVS" data-confirm-message="Se importarán los archivos seleccionados al lote de FVS y se actualizará su consolidación." novalidate
                         id="formCargaFvs"
                         method="POST"
                         action="{{ route('procesamiento-mensual.lotes.fvs.store', $lote) }}"
@@ -137,7 +137,6 @@
                                     name="archivos[]"
                                     accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
                                     multiple
-                                    required
                                 >
                                 <div class="form-text">
                                     El lote debe reunir entre <strong>3 y 10 archivos</strong>.
@@ -308,7 +307,7 @@
                             {{ number_format((int) $resumen->filas) }} registros en total
                         </span>
                     </div>
-                    <form method="GET" class="d-flex gap-2" role="search">
+<form data-process-busy="Consultando información…" data-process-confirmation="query" novalidate method="GET" class="d-flex gap-2" role="search">
                         <input
                             type="search"
                             name="buscar"
@@ -323,7 +322,7 @@
                             <a
                                 href="{{ route('procesamiento-mensual.lotes.fvs.index', $lote) }}"
                                 class="btn btn-outline-secondary btn-sm"
-                            >
+                            ><i class="bi bi-eraser me-1" aria-hidden="true"></i> 
                                 Limpiar
                             </a>
                         @endif
@@ -455,10 +454,10 @@
                             type="button"
                             class="btn btn-secondary"
                             data-bs-dismiss="modal"
-                        >
+                        ><i class="bi bi-x-lg me-1" aria-hidden="true"></i> 
                             Cancelar
                         </button>
-                        <form
+<form data-process-confirmation="custom" data-process-busy="Limpiar archivos de FVS…" novalidate
                             method="POST"
                             action="{{ route('procesamiento-mensual.lotes.fvs.limpiar', $lote) }}"
                         >
@@ -497,8 +496,8 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                        <form
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1" aria-hidden="true"></i> Cancelar</button>
+<form data-process-confirmation="custom" data-process-busy="Comparar FVS…" novalidate
                             id="formCompararFvs"
                             method="POST"
                             action="{{ route('procesamiento-mensual.lotes.fvs.comparacion.comparar', $lote) }}"
@@ -550,7 +549,9 @@
 
     @push('scripts')
         <script>
-            document.addEventListener('DOMContentLoaded', function () {
+(() => {
+const onPageReady = callback => document.addEventListener('livewire:navigated', callback, { once: true });
+onPageReady( function () {
                 const formularioComparacion = document.getElementById('formCompararFvs');
                 const overlayComparacion = document.getElementById('overlayComparandoFvs');
 
@@ -608,6 +609,8 @@
                     entrada.dispatchEvent(new Event('change'));
                 });
             });
-        </script>
+        
+})();
+</script>
     @endpush
 </x-app-layout>

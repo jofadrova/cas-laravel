@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-validation-errors />
     <x-slot name="header">Separación de Certificados de Aportes · {{ $lote->periodo }}</x-slot>
 
     <div class="container-fluid py-4">
@@ -39,7 +40,7 @@
                         <i class="bi bi-journal-check me-1"></i>Consolidar
                     </button>
                 @endif
-                <a href="{{ route('procesamiento-mensual.lotes.certificados.index', $lote) }}" class="btn btn-outline-secondary">
+                <a wire:navigate href="{{ route('procesamiento-mensual.lotes.certificados.index', $lote) }}" class="btn btn-outline-secondary">
                     <i class="bi bi-arrow-left me-1"></i>Volver a Certificados
                 </a>
             </div>
@@ -117,11 +118,11 @@
 
         <div class="card border-0 shadow-sm rounded-4">
             <div class="card-header bg-white py-3">
-                <form method="GET" class="d-flex flex-wrap gap-2 justify-content-end">
+<form data-process-busy="Consultando información…" data-process-confirmation="query" novalidate method="GET" class="d-flex flex-wrap gap-2 justify-content-end">
                     <input name="buscar" value="{{ $buscar }}" class="form-control form-control-sm" style="max-width:360px" placeholder="Papeleta, carnet o nombre">
                     <button class="btn btn-primary btn-sm"><i class="bi bi-search me-1"></i>Buscar</button>
                     @if($buscar !== '')
-                        <a href="{{ route('procesamiento-mensual.lotes.certificados.separacion.index', $lote) }}" class="btn btn-outline-secondary btn-sm">Limpiar</a>
+                        <a wire:navigate href="{{ route('procesamiento-mensual.lotes.certificados.separacion.index', $lote) }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-eraser me-1" aria-hidden="true"></i> Limpiar</a>
                     @endif
                 </form>
             </div>
@@ -168,10 +169,10 @@
                     <strong>TOTAL_DESCUENTO</strong>.
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <form id="formRecalcularAportes" method="POST" action="{{ route('procesamiento-mensual.lotes.certificados.separacion.separar', $lote) }}">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1" aria-hidden="true"></i> Cancelar</button>
+<form data-process-busy="Calcular separación de aportes…" data-confirm-title="Calcular separación de aportes" data-confirm-message="Se recalculará la separación de certificados de aportes del lote." novalidate id="formRecalcularAportes" method="POST" action="{{ route('procesamiento-mensual.lotes.certificados.separacion.separar', $lote) }}">
                         @csrf
-                        <button type="submit" class="btn btn-danger">Confirmar</button>
+                        <button type="submit" class="btn btn-danger"><i class="bi bi-check-circle me-1" aria-hidden="true"></i> Confirmar</button>
                     </form>
                 </div>
             </div></div>
@@ -205,8 +206,8 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                        <form id="formConsolidarAportes" method="POST" action="{{ route('procesamiento-mensual.lotes.certificados.separacion.consolidar', $lote) }}">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1" aria-hidden="true"></i> Cancelar</button>
+<form data-process-confirmation="custom" data-process-busy="Consolidar certificados de aportes…" novalidate id="formConsolidarAportes" method="POST" action="{{ route('procesamiento-mensual.lotes.certificados.separacion.consolidar', $lote) }}">
                             @csrf
                             <button type="submit" class="btn btn-danger">
                                 <i class="bi bi-lock-fill me-1"></i>Confirmar consolidación
@@ -227,7 +228,8 @@
 
     @push('scripts')
         <script>
-            document.getElementById('formRecalcularAportes')?.addEventListener('submit', function () {
+(() => {
+document.getElementById('formRecalcularAportes')?.addEventListener('submit', function () {
                 const overlay = document.getElementById('overlaySeparacionAportes');
                 overlay.classList.remove('d-none'); overlay.classList.add('d-flex');
                 this.querySelector('button[type="submit"]').disabled = true;
@@ -240,6 +242,8 @@
                 overlay.classList.add('d-flex');
                 this.querySelector('button[type="submit"]').disabled = true;
             });
-        </script>
+        
+})();
+</script>
     @endpush
 </x-app-layout>

@@ -12,6 +12,12 @@ class ContaCuentaController extends Controller
 {
     public function index(Request $request): View
     {
+        $request->validate([
+            'buscar' => ['nullable', 'string', 'max:255'],
+            'tipo' => ['nullable', 'in:ACTIVO,PASIVO,PATRIMONIO,INGRESO,GASTO,ORDEN'],
+            'estado' => ['nullable', 'in:0,1'],
+            'page' => ['nullable', 'integer', 'min:1'],
+        ]);
         $cuentas = ContaCuenta::query()
             ->with('padre:id,codigo,nombre')
             ->when($request->filled('buscar'), function ($query) use ($request) {

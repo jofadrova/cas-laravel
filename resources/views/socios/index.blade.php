@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-validation-errors />
     <x-slot name="header">Gestión de Socios</x-slot>
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show">
@@ -14,7 +15,7 @@
             <button type="button" class="btn-close"  data-bs-dismiss="alert"></button>
         </div>
     @endif
-    <form method="GET" action="{{ route('socios.index') }}">
+<form data-process-busy="Consultando información…" data-process-confirmation="query" novalidate method="GET" action="{{ route('socios.index') }}">
         <div class="row mb-3 align-items-end">
             <div class="col-md-3">
                 <label class="form-label">Buscar por</label>
@@ -79,7 +80,7 @@
     <div class="card shadow-sm">
         <div class="card-header d-flex justify-content-between">
             <h5 class="mb-0">Gestión de Socios</h5>
-            <a href="{{ route('socios.create') }}"
+            <a wire:navigate href="{{ route('socios.create') }}"
                class="btn btn-success"><i class="bi bi-plus-circle me-1"></i>Nuevo Socio
             </a>
         </div>
@@ -92,7 +93,7 @@
                     @endphp
                     <tr>
                         <th>
-                            <a href="{{ route('socios.index', array_merge(request()->query(), [
+                            <a wire:navigate href="{{ route('socios.index', array_merge(request()->query(), [
                                 'sort' => 'papeleta',
                                 'direction' => $currentSort == 'papeleta' && $currentDirection == 'asc'
                                     ? 'desc'
@@ -108,7 +109,7 @@
                             </a>
                         </th>
                         <th>
-                            <a href="{{ route('socios.index', array_merge(request()->query(), [
+                            <a wire:navigate href="{{ route('socios.index', array_merge(request()->query(), [
                                 'sort' => 'grado',
                                 'direction' => $currentSort == 'grado' && $currentDirection == 'asc'
                                     ? 'desc'
@@ -123,7 +124,7 @@
                             </a>
                         </th>
                         <th>
-                            <a href="{{ route('socios.index', array_merge(request()->query(), [
+                            <a wire:navigate href="{{ route('socios.index', array_merge(request()->query(), [
                                 'sort' => 'paterno',
                                 'direction' => $currentSort == 'paterno' && $currentDirection == 'asc'
                                     ? 'desc'
@@ -138,7 +139,7 @@
                             </a>
                         </th>
                         <th>
-                            <a href="{{ route('socios.index', array_merge(request()->query(), [
+                            <a wire:navigate href="{{ route('socios.index', array_merge(request()->query(), [
                                 'sort' => 'nro_doc',
                                 'direction' => $currentSort == 'nro_doc' && $currentDirection == 'asc'
                                     ? 'desc'
@@ -153,7 +154,7 @@
                             </a>
                         </th>
                         <th>
-                            <a href="{{ route('socios.index', array_merge(request()->query(), [
+                            <a wire:navigate href="{{ route('socios.index', array_merge(request()->query(), [
                                 'sort' => 'estado',
                                 'direction' => $currentSort == 'estado' && $currentDirection == 'asc'
                                     ? 'desc'
@@ -210,7 +211,7 @@
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li>
-                                        <a class="dropdown-item"
+                                        <a wire:navigate class="dropdown-item"
                                         href="{{ route('socios.edit', $socio->id) }}">
                                             <i class="fas fa-edit me-2 text-warning"></i>
                                             Editar
@@ -303,14 +304,14 @@
                 <p id="mensajeEstadoSocio"></p>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1" aria-hidden="true"></i> 
                     Cancelar
                 </button>
-                <form id="formEstadoSocio" method="POST">
+<form data-process-busy="Actualizando estado del asociado…" data-process-confirmation="custom" novalidate id="formEstadoSocio" method="POST">
                     @csrf
                     @method('PATCH')
                     <input type="hidden" name="estado" id="nuevoEstadoSocio">
-                    <button type="submit" class="btn btn-danger">
+                    <button type="submit" class="btn btn-danger"><i class="bi bi-check-circle me-1" aria-hidden="true"></i> 
                         Confirmar
                     </button>
                 </form>

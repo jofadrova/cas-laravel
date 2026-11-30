@@ -14,7 +14,7 @@
                 </li>
             @else
                 <li class="page-item">
-                    <a class="page-link" href="{{ $paginator->previousPageUrl() }}">
+                    <a wire:navigate class="page-link" href="{{ $paginator->previousPageUrl() }}">
                         <i class="fas fa-chevron-left"></i>
                     </a>
                 </li>
@@ -23,7 +23,7 @@
             {{-- Siguiente --}}
             @if ($paginator->hasMorePages())
                 <li class="page-item">
-                    <a class="page-link" href="{{ $paginator->nextPageUrl() }}">
+                    <a wire:navigate class="page-link" href="{{ $paginator->nextPageUrl() }}">
                         <i class="fas fa-chevron-right"></i>
                     </a>
                 </li>
@@ -82,7 +82,7 @@
                     </li>
                 @else
                     <li class="page-item">
-                        <a class="page-link"
+                        <a wire:navigate class="page-link"
                            href="{{ $paginator->previousPageUrl() }}">
 
                             <i class="fas fa-chevron-left"></i>
@@ -128,7 +128,7 @@
 
                                 <li class="page-item">
 
-                                    <a class="page-link"
+                                    <a wire:navigate class="page-link"
 
                                        href="{{ $url }}">
 
@@ -151,7 +151,7 @@
 
                     <li class="page-item">
 
-                        <a class="page-link"
+                        <a wire:navigate class="page-link"
 
                            href="{{ $paginator->nextPageUrl() }}">
 

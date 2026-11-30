@@ -55,25 +55,25 @@
     <div class="card-body">
         <ul class="nav nav-tabs">
             <li class="nav-item">
-                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#resumen">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#resumen"><i class="bi bi-journal-text me-1" aria-hidden="true"></i> 
                     Resumen
                 </button>
             </li>
 
             <li class="nav-item">
-                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#documentacion">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#documentacion"><i class="bi bi-file-earmark-text me-1" aria-hidden="true"></i> 
                     Documentación
                 </button>
             </li>
 
             <li class="nav-item">
-                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#prestamos">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#prestamos"><i class="bi bi-cash-coin me-1" aria-hidden="true"></i> 
                     Préstamos
                 </button>
             </li>
 
             <li class="nav-item">
-                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#garantes">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#garantes"><i class="bi bi-people me-1" aria-hidden="true"></i> 
                     Garantes
                 </button>
             </li>
@@ -373,7 +373,7 @@
 </div>
 <div class="mt-4 text-end">
 
-    <a href="{{ route('socios.index') }}"
+    <a wire:navigate href="{{ route('socios.index') }}"
        class="btn btn-secondary">
 
         <i class="fas fa-arrow-left me-1"></i>

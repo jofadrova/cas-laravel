@@ -8,7 +8,7 @@
             <label for="envio_mensual_id" class="form-label">
                 Lote enviado que se está recibiendo <span class="text-danger">*</span>
             </label>
-            <select name="envio_mensual_id" id="envio_mensual_id" class="form-select @error('envio_mensual_id') is-invalid @enderror" required>
+            <select name="envio_mensual_id" id="envio_mensual_id" class="form-select @error('envio_mensual_id') is-invalid @enderror">
                 <option value="">Seleccione un lote enviado...</option>
                 @foreach($enviosDisponibles as $envio)
                     <option value="{{ $envio->id }}" @selected((string) old('envio_mensual_id', request('envio_mensual_id')) === (string) $envio->id)>
@@ -33,7 +33,7 @@
     @else
         <div class="col-md-3">
             <label for="mes" class="form-label">Mes <span class="text-danger">*</span></label>
-            <select name="mes" id="mes" class="form-select @error('mes') is-invalid @enderror" required>
+            <select name="mes" id="mes" class="form-select @error('mes') is-invalid @enderror">
                 @foreach($meses as $numero => $nombre)
                     <option value="{{ $numero }}" @selected((int) old('mes', $lote->mes) === $numero)>{{ $nombre }}</option>
                 @endforeach
@@ -42,7 +42,7 @@
         </div>
         <div class="col-md-3">
             <label for="gestion" class="form-label">Gestión <span class="text-danger">*</span></label>
-            <input type="number" name="gestion" id="gestion" value="{{ old('gestion', $lote->gestion) }}" class="form-control @error('gestion') is-invalid @enderror" required>
+            <input type="number" name="gestion" id="gestion" value="{{ old('gestion', $lote->gestion) }}" class="form-control @error('gestion') is-invalid @enderror">
             @error('gestion')<div class="invalid-feedback">{{ $message }}</div>@enderror
         </div>
     @endif
@@ -62,7 +62,6 @@
                     : now()->format('Y-m-d')
             ) }}"
             class="form-control @error('fecha_recepcion') is-invalid @enderror"
-            required
         >
         @error('fecha_recepcion')
             <div class="invalid-feedback">{{ $message }}</div>
@@ -75,7 +74,6 @@
             name="observaciones"
             id="observaciones"
             rows="4"
-            maxlength="2000"
             class="form-control @error('observaciones') is-invalid @enderror"
             placeholder="Ingrese una observación general del lote, si corresponde."
         >{{ old('observaciones', $lote->observaciones ?? '') }}</textarea>

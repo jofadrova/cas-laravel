@@ -153,13 +153,38 @@ export function iniciarProyeccionPrestamo() {
         }
     });
 
-    botonImprimir.addEventListener('click', () => {
+    botonImprimir.addEventListener('click', async () => {
         if (!ultimaProyeccionValida) return;
+        if (botonImprimir.disabled) return;
+        const ventana = window.open('', '_blank');
+        if (!ventana) {
+            window.ScasNotifier?.show('Permita las ventanas emergentes para abrir el reporte.', 'warning');
+            return;
+        }
+        ventana.document.title = 'Generando reporte';
+        ventana.document.body.textContent = 'Generando reporte de proyección…';
         const reporte = document.getElementById('formReporteProyeccion');
         ['tipo_prestamo', 'fecha', 'monto', 'plazo', 'tipo_cambio'].forEach((nombre) => {
             reporte.elements.namedItem(nombre).value = formulario.elements.namedItem(nombre).value;
         });
-        reporte.submit();
+        const original = botonImprimir.innerHTML;
+        botonImprimir.disabled = true;
+        botonImprimir.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Generando reporte…';
+        try {
+            const respuesta = await fetch(reporte.action, { method: 'POST', body: new FormData(reporte), headers: { Accept: 'application/pdf, application/json' } });
+            if (!respuesta.ok || !respuesta.headers.get('content-type')?.includes('application/pdf')) {
+                throw new Error('No se pudo generar el reporte. Revise los datos e intente nuevamente.');
+            }
+            const url = URL.createObjectURL(await respuesta.blob());
+            if (!ventana.closed) ventana.location.replace(url);
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+        } catch (error) {
+            ventana.close();
+            window.ScasNotifier?.show(error.message, 'danger');
+        } finally {
+            botonImprimir.innerHTML = original;
+            botonImprimir.disabled = !ultimaProyeccionValida;
+        }
     });
 
     [monto, plazo, fecha, tipoCambio].forEach((campo) => campo.addEventListener('input', () => {

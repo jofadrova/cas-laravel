@@ -10,7 +10,7 @@ export function iniciarInformacionSocio() {
 
     const modal = window.bootstrap.Modal.getOrCreateInstance(modalElemento);
 
-    document.addEventListener('click', async (event) => {
+    document.body.addEventListener('click', async (event) => {
         const enlace = event.target.closest('.btnInformacionSocio');
 
         if (!enlace) {

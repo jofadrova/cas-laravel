@@ -29,7 +29,8 @@
                 Ingrese sus credenciales para continuar
             </p>
 
-            <form method="POST" action="{{ route('login') }}">
+            <x-validation-errors />
+<form data-process-busy="Ingresando…" data-process-confirmation="access" novalidate method="POST" action="{{ route('login') }}">
                 @csrf
 
                 <div class="mb-3">
@@ -43,7 +44,6 @@
                         name="username"
                         class="form-control"
                         value="{{ old('username') }}"
-                        required
                         autofocus>
 
                     @error('username')
@@ -63,8 +63,7 @@
                     <input
                         type="password"
                         name="password"
-                        class="form-control"
-                        required>
+                        class="form-control">
 
                     @error('password')
                         <div class="text-danger small mt-1">
@@ -76,7 +75,7 @@
 
                 <button
                     type="submit"
-                    class="btn btn-login">
+                    class="btn btn-login"><i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i> 
                     Ingresar
                 </button>
 

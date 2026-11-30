@@ -1,5 +1,14 @@
+import { iniciarProceso, finalizarProceso } from '../scas/procesos';
+
 class PrestamoForm {
     constructor() {
+        this.form = document.getElementById('frmPrestamo');
+        this.simulationVersion = 0;
+        this.validationVersion = 0;
+        this.simulationReady = false;
+        this.validationPending = false;
+        this.status = document.getElementById('estadoSimulacion');
+        this.retry = document.getElementById('btnReintentarSimulacion');
         this.tipo = document.getElementById('tipoPrestamo');
         this.cardGarantes = document.getElementById('cardGarantes');
         this.garantesContainer = document.getElementById('garantesContainer');
@@ -34,8 +43,8 @@ class PrestamoForm {
         this.validacionOK = true;
         this.modoEdicion = document.getElementById('modoEdicion') !== null;
         this.tipoOriginal = null;
-        this.garante1Original = document.getElementById('garante1Original')?.value || '';
-        this.garante2Original = document.getElementById('garante2Original')?.value || '';
+        this.garante1Original = document.getElementById('garante1Restaurar')?.value || '';
+        this.garante2Original = document.getElementById('garante2Restaurar')?.value || '';
        
 
         this.urlSimular = document.getElementById('urlSimular').value; 
@@ -43,6 +52,18 @@ class PrestamoForm {
 
         this.configPrestamo = {};
         this.init();
+        this.initSubmission();
+        this.retry?.addEventListener('click', () => {
+            this.validarPrestamoActual();
+            this.programarSimulacion();
+        });
+        document.addEventListener('livewire:navigating', () => {
+            clearTimeout(this.timerSimulacion);
+            this.simulationVersion++;
+            this.validationVersion++;
+            this.simulationRequest?.abort();
+            this.validationRequest?.abort();
+        }, { once: true });
         
         
         // Restaurar el tipo de préstamo después de una validación
@@ -67,16 +88,12 @@ class PrestamoForm {
             );
         }
 
-        document.addEventListener(
+        this.form.addEventListener(
             'scas:selected',
             (e) => this.socioSeleccionado(e)
         );
 
         if (this.monto) {
-            this.monto.addEventListener(
-                'blur',
-                () => this.validarMonto()
-            );
             this.monto.addEventListener(
                 'input',
                 () => this.actualizarFinanciero()
@@ -92,10 +109,6 @@ class PrestamoForm {
         }
 
         if (this.plazo) {
-            this.plazo.addEventListener(
-                'blur',
-                () => this.validarPlazo()
-            );
              this.plazo.addEventListener(
                 'input',
                 () => this.actualizarFinanciero()
@@ -103,12 +116,6 @@ class PrestamoForm {
         }
     
 
-        if (this.asiento) {
-            this.asiento.addEventListener(
-                'blur',
-                () => this.formatearAsiento()
-            );
-        }
 
         this.monto.addEventListener('input',()=>{
             this.programarSimulacion();
@@ -120,13 +127,112 @@ class PrestamoForm {
 
     }
 
+    initSubmission() {
+        let confirmed = false;
+        this.form.addEventListener('submit', event => {
+            event.preventDefault();
+            if (this.enviando) return;
+            if (!confirmed) {
+                event.preventDefault();
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('modalConfirmarConsolidacion')).show();
+                return;
+            }
+            this.guardar();
+        });
+        document.getElementById('btnConfirmarConsolidacion').addEventListener('click', () => {
+            bootstrap.Modal.getInstance(document.getElementById('modalConfirmarConsolidacion'))?.hide();
+            confirmed = true;
+            this.form.requestSubmit();
+            confirmed = false;
+        });
+        this.form.addEventListener('scas:cleared', event => {
+            const name = event.target.querySelector('.scas-id')?.name;
+            if (name === 'id_socio') {
+                this.solicitante = null;
+                this.validationVersion++;
+                this.validationRequest?.abort();
+                this.validationPending = false;
+                this.validacionOK = false;
+                document.getElementById('rSolicitante').textContent = 'Sin seleccionar';
+            } else {
+                this.garantes = this.garantes.filter(g => g.campo !== name);
+                this.actualizarGarantes();
+            }
+        });
+    }
+
+    mostrarErrores(errores) {
+        const card = document.getElementById('erroresPrestamo');
+        const lista = document.getElementById('listaErroresPrestamo');
+        lista.replaceChildren();
+        this.form.querySelectorAll('.is-invalid').forEach(el => {
+            el.classList.remove('is-invalid');
+            el.removeAttribute('aria-invalid');
+        });
+        Object.entries(errores).forEach(([campo, mensajes]) => {
+            for (const mensaje of [].concat(mensajes)) {
+                const li = document.createElement('li');
+                li.textContent = mensaje;
+                lista.appendChild(li);
+            }
+            const control = this.form.elements.namedItem(campo);
+            const visible = control?.type === 'hidden' ? control.closest('.scas-papeleta')?.querySelector('.scas-papeleta-input') : control;
+            visible?.classList.add('is-invalid');
+            visible?.setAttribute('aria-invalid', 'true');
+        });
+        card.classList.toggle('d-none', !lista.children.length);
+        if (lista.children.length) { card.focus({ preventScroll: true }); card.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    }
+
+    async guardar() {
+        this.enviando = true;
+        iniciarProceso(this.form);
+        const botones = [document.getElementById('btnGuardarPrestamo'), document.getElementById('btnConfirmarConsolidacion')];
+        botones.forEach(b => b.disabled = true);
+        this.form.setAttribute('aria-busy', 'true');
+        try {
+            const response = await fetch(this.form.action, { method: 'POST', body: new FormData(this.form), headers: { Accept: 'application/json' } });
+            if (response.status === 422) {
+                this.mostrarErrores((await response.json()).errors);
+                return;
+            }
+            if (!response.ok) throw new Error(response.status === 419 ? 'La sesión expiró. Recargue la página antes de reintentar.' : 'No se pudo confirmar el guardado. Consulte el listado antes de reintentar para evitar duplicados.');
+            const datos = await response.json();
+            window.location.assign(datos.redirect);
+        } catch (error) {
+            this.mostrarErrores({ guardado: [error.message || 'No se pudo confirmar el guardado. Revise su conexión.'] });
+        } finally {
+            this.enviando = false;
+            botones.forEach(b => b.disabled = false);
+            this.form.removeAttribute('aria-busy');
+            finalizarProceso(this.form);
+        }
+    }
+
+    setStatus(message, error = false) {
+        this.status.textContent = message;
+        this.status.classList.toggle('text-danger', error);
+        this.status.classList.toggle('text-muted', !error);
+        this.retry.classList.toggle('d-none', !error);
+    }
+
     cargarTipo() {
+        this.validationVersion++;
+        this.validationRequest?.abort();
+        this.validationPending = false;
         const opcion = this.tipo.options[this.tipo.selectedIndex];
         if (!opcion.value) {
 
             this.cardGarantes.classList.add('d-none');
             this.garantesContainer.innerHTML = '';
-
+            this.configPrestamo = {};
+            this.garantes = [];
+            this.monto.removeAttribute('max');
+            this.plazo.removeAttribute('max');
+            this.maxMonto.textContent = '';
+            this.maxPlazo.textContent = '';
+            [this.rTipo, this.rMoneda, this.rInteres, this.rGarantes, this.rMontoMax, this.rPlazoMax].forEach(el => el.textContent = '-');
+            this.programarSimulacion();
             return;
         }
 
@@ -145,6 +251,7 @@ class PrestamoForm {
             minDefensa: parseFloat(opcion.dataset.mindefensa || 0)
         };
         this.actualizarResumen();
+        this.actualizarFinanciero();
         if (this.maxMonto) {
             this.maxMonto.innerHTML =
                 'Máximo permitido: ' +
@@ -177,6 +284,7 @@ class PrestamoForm {
         }
 
         if (this.esTipoOriginal()) {
+            this.validacionOK = true;
             this.habilitarFormulario(true);
             return;
         }
@@ -194,6 +302,7 @@ class PrestamoForm {
 
 
     crearGarantes(cantidad) {
+        this.garantes = [];
         this.garantesContainer.innerHTML = '';
         if (cantidad <= 0) {
             this.cardGarantes.classList.add('d-none');
@@ -203,14 +312,14 @@ class PrestamoForm {
         for (let i = 1; i <= cantidad; i++) {
             this.garantesContainer.insertAdjacentHTML('beforeend', `
                 <div class="col-md-6">
-                    <label class="form-label">
+                    <label for="garante-papeleta-${i}" class="form-label">
                         Garante ${i}
                     </label>
-                    <div class="scas-papeleta">
+                    <div class="scas-papeleta position-relative">
                         <input type="hidden"
                             name="id_garante${i}"
                             class="scas-id">
-                        <input type="text" class="form-control scas-papeleta-input" autocomplete="off" spellcheck="false"
+                        <input id="garante-papeleta-${i}" type="text" class="form-control scas-papeleta-input" autocomplete="off" spellcheck="false"
                             placeholder="Ingrese la papeleta..."
                             data-url="/socios/buscar">
                         <div class="list-group position-absolute w-100 shadow scas-resultados"
@@ -247,33 +356,11 @@ class PrestamoForm {
                     socio: socio
                 });
         }
-        this.validarGarantes();
         this.actualizarGarantes();
         this.validarPrestamoActual();
         this.inicializarEdicion();
     }
 
-    validarGarantes() {
-        if (!this.solicitante) return;
-        let ids = [];
-        for (let garante of this.garantes) {
-            // solicitante no puede ser garante
-            if (garante.socio.id === this.solicitante.id) {
-                ScasNotifier.show('El solicitante no puede ser garante.','danger');
-                this.limpiarCampo(garante.campo);
-                return;
-            }
-
-            // garantes repetidos
-
-            if (ids.includes(garante.socio.id)) {
-                ScasNotifier.show('No puede repetir el mismo garante.','warning');
-                this.limpiarCampo(garante.campo);
-                return;
-            }
-            ids.push(garante.socio.id);
-        }
-    }
 
     limpiarCampo(nombre) {
         const hidden =
@@ -301,31 +388,7 @@ class PrestamoForm {
 
     }
 
-    validarMonto(){
-        let monto=parseFloat(this.monto.value||0);
-        if(monto>this.configPrestamo.montoMax){
-            this.monto.classList.add('is-invalid');
-            ScasNotifier.show(
-                'El monto excede el máximo permitido.',
-                'danger'
-            );
-            return;
-        }
-        this.monto.classList.remove('is-invalid');
-    }
 
-    validarPlazo(){
-        let plazo=parseInt(this.plazo.value||0);
-        if(plazo>this.configPrestamo.plazoMax){
-            this.plazo.classList.add('is-invalid');
-            ScasNotifier.show(
-                'El plazo excede el máximo permitido.',
-                'danger'
-            );
-            return;
-        }
-        this.plazo.classList.remove('is-invalid');
-    }
 
     formatearMoneda(monto) {
         const simbolo =
@@ -342,12 +405,6 @@ class PrestamoForm {
             );
     }
 
-    formatearAsiento() {
-        let valor = this.asiento.value
-            .replace(/[^0-9]/g,'');
-
-        this.asiento.value = valor;
-    }
 
     actualizarResumen(datos = null){
     if(!this.configPrestamo) return;
@@ -490,51 +547,38 @@ class PrestamoForm {
         this.rTotalPagado.textContent = '-';
     }
 
-    async validarSolicitud(){
-        if(!this.solicitante) return;
-        if(!this.configPrestamo.id) return;
-        try{
-            const response = await fetch(this.urlValidar,{
-                method:'POST',
-                headers:{
-                    'Content-Type':'application/json',
-                    'X-CSRF-TOKEN':
-                        document.querySelector(
-                            'meta[name="csrf-token"]'
-                        ).content
-                },
-
-                body:JSON.stringify({
-                    id_socio:this.solicitante.id,
-                    id_tasa:this.configPrestamo.id
-                })
+    async validarSolicitud() {
+        if (!this.solicitante || !this.configPrestamo.id) return;
+        const version = ++this.validationVersion;
+        this.validationRequest?.abort();
+        this.validationRequest = new AbortController();
+        this.validationPending = true;
+        this.validacionOK = false;
+        try {
+            const response = await fetch(this.urlValidar, {
+                method: 'POST', signal: this.validationRequest.signal,
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+                body: JSON.stringify({ id_socio: this.solicitante.id, id_tasa: this.configPrestamo.id })
             });
-
-            if (!response.ok) {
-                console.error(await response.text());
-                return;
-            }
-
-            const datos = await response.json();
-            this.validacionOK = datos.ok;
-            if(datos.ok){
-                this.habilitarFormulario(true);
-                return;
-            }
-
-            this.habilitarFormulario(false);
-            ScasNotifier.show(
-                datos.mensaje,
-                'warning'
-            );
-           
-        }
-        catch(error){
-            console.error(error);
+            if (!response.ok) throw new Error();
+            const data = await response.json();
+            if (version !== this.validationVersion || !this.form.isConnected) return;
+            this.validacionOK = data.ok;
+            this.habilitarFormulario(data.ok);
+            if (data.ok) this.programarSimulacion();
+            else this.setStatus(data.mensaje, true);
+        } catch (error) {
+            if (error.name !== 'AbortError' && version === this.validationVersion && this.form.isConnected)
+                this.setStatus('No se pudo validar la solicitud. Reintente antes de guardar.', true);
+        } finally {
+            if (version === this.validationVersion) this.validationPending = false;
         }
     }
 
     habilitarFormulario(habilitar){
+        // La validación del guardado pertenece al Request; no bloquear su envío.
+        habilitar = true;
         this.monto.disabled = !habilitar;
         this.plazo.disabled = !habilitar;
         this.asiento.disabled = !habilitar;
@@ -549,55 +593,59 @@ class PrestamoForm {
         }
     }
 
-    programarSimulacion(){
+    programarSimulacion() {
         clearTimeout(this.timerSimulacion);
-        this.timerSimulacion = setTimeout(()=>{
-            this.simular();
-        },400);
+        this.simulationVersion++;
+        this.simulationRequest?.abort();
+        this.simulationReady = false;
+        this.form.querySelector('#cronograma').value = '';
+        this.calcularResumenFinanciero();
+        this.rTotalPagado.textContent = '-';
+        this.cronogramaBody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-4">Complete los datos para actualizar el cronograma.</td></tr>';
+        this.cronogramaBody.setAttribute('aria-busy', 'false');
+        this.setStatus('Complete tipo, monto, plazo y fecha para calcular.');
+        this.timerSimulacion = setTimeout(() => this.simular(), 400);
     }
-    async simular(){
-        if(!this.validacionOK)
-            return;
-        if(!this.monto.value)
-            return;
-        if(!this.plazo.value)
-            return;
-        if(!this.configPrestamo)
-            return;
-        const response = await fetch(this.urlSimular,{
-            method:'POST',
-            headers:{
-                'Content-Type':'application/json',
-                'X-CSRF-TOKEN':
-                    document
-                    .querySelector(
-                        'meta[name="csrf-token"]'
-                    ).content
-            },
-            body:JSON.stringify({
-                monto:this.monto.value,
-                plazo:this.plazo.value,
-                porcentaje:
-                    this.configPrestamo.interes,
-                fecha:
-                    this.fechaPrestamo.value,
-                tipo_moneda:
-                    this.configPrestamo.moneda,
-                tipo:
-                    this.configPrestamo.id,
-                itf: this.configPrestamo.itf,
-                papeleria:this.configPrestamo.papeleria,
-                min_defensa: this.configPrestamo.minDefensa,
-            })
-        });
-        const datos =await response.json();
 
-        this.cronograma = datos.cronograma;
-        document.getElementById('cronograma').value = JSON.stringify(this.cronograma);
-       //console.log(datos.cronograma[0]);
-       
-        this.mostrarCronograma(datos);
-        this.actualizarResumen(datos);
+    async simular() {
+        if (!this.configPrestamo.id || !this.monto.value || !this.plazo.value || !this.fechaPrestamo.value) return;
+        const version = this.simulationVersion;
+        this.simulationRequest = new AbortController();
+        this.setStatus('Calculando cronograma…');
+        this.cronogramaBody.setAttribute('aria-busy', 'true');
+        try {
+            const response = await fetch(this.urlSimular, {
+                method: 'POST', signal: this.simulationRequest.signal,
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+                body: JSON.stringify({ monto: this.monto.value, plazo: this.plazo.value,
+                    porcentaje: this.configPrestamo.interes, fecha: this.fechaPrestamo.value,
+                    tipo_moneda: this.configPrestamo.moneda, tipo: this.configPrestamo.id,
+                    itf: this.configPrestamo.itf, papeleria: this.configPrestamo.papeleria,
+                    min_defensa: this.configPrestamo.minDefensa })
+            });
+            if (response.status === 422) {
+                const respuesta = await response.json();
+                if (version === this.simulationVersion && this.form.isConnected) this.setStatus(Object.values(respuesta.errors).flat().join(' '), true);
+                return;
+            }
+            if (!response.ok) throw new Error();
+            const datos = await response.json();
+            if (version !== this.simulationVersion || !this.form.isConnected) return;
+            if (!Array.isArray(datos.cronograma) || !datos.cronograma.length) throw new Error();
+            this.cronograma = datos.cronograma;
+            this.form.querySelector('#cronograma').value = JSON.stringify(this.cronograma);
+            this.mostrarCronograma(datos);
+            this.actualizarResumen(datos);
+            this.simulationReady = true;
+            if (this.solicitante && !this.validacionOK && !this.validationPending) this.setStatus('Revise la validación del solicitante antes de guardar.', true);
+            else this.setStatus('Cronograma actualizado. Revise los datos antes de guardar.');
+        } catch (error) {
+            if (error.name !== 'AbortError' && version === this.simulationVersion && this.form.isConnected)
+                this.setStatus('No se pudo calcular el cronograma. Revise su conexión y reintente.', true);
+        } finally {
+            if (version === this.simulationVersion) this.cronogramaBody.setAttribute('aria-busy', 'false');
+        }
     }
     mostrarCronograma(datos){
 
@@ -636,10 +684,6 @@ class PrestamoForm {
     }
 
     restaurarGarantes() {
-        if (!this.modoEdicion) {
-            return;
-        }
-
         const ids = [
             this.garante1Original,
             this.garante2Original
@@ -656,14 +700,14 @@ class PrestamoForm {
             hidden.value = id;
             const contenedor = hidden.closest('.scas-papeleta');
             if (contenedor) {
-                new PapeletaSearch(contenedor).restaurar();
+                contenedor.papeletaSearch?.restaurar();
             }
         });
     }
 
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('livewire:navigated', () => {
 
     const formulario = document.getElementById('frmPrestamo');
 

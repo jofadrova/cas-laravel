@@ -15,7 +15,7 @@
     >{{ __('Delete Account') }}</x-danger-button>
 
     <x-modal name="confirm-user-deletion" :show="$errors->userDeletion->isNotEmpty()" focusable>
-        <form method="post" action="{{ route('profile.destroy') }}" class="p-6">
+<form data-process-busy="Eliminando cuenta…" data-process-confirmation="custom" novalidate method="post" action="{{ route('profile.destroy') }}" class="p-6">
             @csrf
             @method('delete')
 

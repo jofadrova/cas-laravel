@@ -88,7 +88,7 @@
             </div>
             <div class="card-body">
                 @if($puedeCargar)
-                    <form
+<form data-process-busy="Importar archivos de préstamos…" data-confirm-title="Importar archivos de préstamos" data-confirm-message="Se importarán los archivos seleccionados al lote de préstamos y se actualizará su consolidación." novalidate
                         id="formCargaPrestamos"
                         method="POST"
                         action="{{ route('procesamiento-mensual.lotes.archivos.prestamos.store', $lote) }}"
@@ -108,7 +108,6 @@
                                     name="archivos[]"
                                     accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
                                     multiple
-                                    required
                                 >
                                 <div class="form-text">
                                     Seleccione entre 1 y 15 archivos .xlsx o .xls.
@@ -226,8 +225,7 @@
                             <th>Fila</th>
                             <th>GESTION</th>
                             <th>MES</th>
-                            <th>DOCUMENTO_RESPALDO</th>
-                            <th>EIT_CODORG</th>
+                            <th>DOCUMENTO_RESPALDO</th>                            
                             <th>ORGANISMOS</th>
                             <th>EIT_CODREP</th>
                             <th>REPARTICION</th>
@@ -236,8 +234,7 @@
                             <th>IDENTIFICADOR_ACREEDOR</th>
                             <th>ACREEDOR</th>
                             <th>CODIGO_CONCEPTO</th>
-                            <th>CODIGO_ACREEDOR</th>
-                            <th>CTA_BANCARIA_ACREEDOR</th>
+                            <th>CODIGO_ACREEDOR</th>                           
                             <th>CODIGO_PERSONAL</th>
                             <th>EIT_ITEM</th>
                             <th>CARNET</th>
@@ -256,8 +253,7 @@
                                 <td>{{ $registro->fila_origen }}</td>
                                 <td>{{ $registro->gestion }}</td>
                                 <td>{{ $registro->mes }}</td>
-                                <td>{{ $registro->documento_respaldo }}</td>
-                                <td>{{ $registro->eit_codorg }}</td>
+                                <td>{{ $registro->documento_respaldo }}</td>                               
                                 <td>{{ $registro->organismos }}</td>
                                 <td>{{ $registro->eit_codrep }}</td>
                                 <td>{{ $registro->reparticion }}</td>
@@ -266,8 +262,7 @@
                                 <td>{{ $registro->identificador_acreedor }}</td>
                                 <td>{{ $registro->acreedor }}</td>
                                 <td>{{ $registro->codigo_concepto }}</td>
-                                <td>{{ $registro->codigo_acreedor }}</td>
-                                <td>{{ $registro->cta_bancaria_acreedor }}</td>
+                                <td>{{ $registro->codigo_acreedor }}</td>                              
                                 <td>{{ $registro->codigo_personal_normalizado }}</td>
                                 <td>{{ $registro->eit_item }}</td>
                                 <td>{{ $registro->carnet }}</td>
@@ -381,7 +376,7 @@
         @if($archivos->isNotEmpty())
             <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
                 @if($puedeCargar)
-                    <form
+<form data-process-busy="Comparar préstamos…" data-confirm-title="Comparar préstamos" data-confirm-message="Se recalculará la comparación de préstamos con los archivos incorporados al lote." novalidate
                         id="formCompararPrestamos"
                         method="POST"
                         action="{{ route('procesamiento-mensual.lotes.archivos.prestamos.conciliacion.comparar', $lote) }}"
@@ -462,11 +457,11 @@
                             type="button"
                             class="btn btn-secondary"
                             data-bs-dismiss="modal"
-                        >
+                        ><i class="bi bi-x-lg me-1" aria-hidden="true"></i> 
                             Cancelar
                         </button>
 
-                        <form
+<form data-process-confirmation="custom" data-process-busy="Limpiar archivos de préstamos…" novalidate
                             method="POST"
                             action="{{ route('procesamiento-mensual.lotes.archivos.prestamos.limpiar', $lote) }}"
                         >
@@ -528,7 +523,9 @@
 
     @push('scripts')
         <script>
-            document.addEventListener('DOMContentLoaded', function () {
+(() => {
+const onPageReady = callback => document.addEventListener('livewire:navigated', callback, { once: true });
+onPageReady( function () {
                 const formularioCarga = document.getElementById('formCargaPrestamos');
                 const botonCarga = document.getElementById('btnCargarPrestamos');
                 const overlayCarga = document.getElementById('overlayConsolidando');
@@ -566,6 +563,8 @@
                     }
                 });
             });
-        </script>
+        
+})();
+</script>
     @endpush
 </x-app-layout>

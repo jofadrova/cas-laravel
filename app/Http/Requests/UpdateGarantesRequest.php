@@ -14,15 +14,38 @@ class UpdateGarantesRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'id_garante1' => ['nullable', 'integer'],
-            'id_garante2' => ['nullable', 'integer'],
+            'cambiar_garante1' => ['nullable', 'boolean'],
+            'cambiar_garante2' => ['nullable', 'boolean'],
+            'id_garante1' => ['required_if:cambiar_garante1,1', 'nullable', 'integer'],
+            'id_garante2' => ['required_if:cambiar_garante2,1', 'nullable', 'integer'],
             'observaciones' => ['required', 'string', 'max:500'],
+        ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        // Un garante desmarcado no debe aplicarse aunque conserve un valor oculto.
+        foreach ([1, 2] as $numero) {
+            if (!$this->boolean('cambiar_garante'.$numero)) {
+                $this->merge(['id_garante'.$numero => null]);
+            }
+        }
+    }
+
+    public function messages(): array
+    {
+        return [
+            'id_garante1.required_if' => 'Debe seleccionar el nuevo garante 1.',
+            'id_garante2.required_if' => 'Debe seleccionar el nuevo garante 2.',
         ];
     }
 
     public function withValidator($validator)
     {
         $validator->after(function ($validator) {
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
 
             $prestamo = $this->route('prestamo');
 

@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-validation-errors />
     <x-slot name="header">Gestión de Préstamos</x-slot>
     {{-- Mensaje --}}
     @if(session('success'))
@@ -16,7 +17,7 @@
         </div>
     @endif
     {{-- Buscador --}}
-    <form method="GET">
+<form data-process-busy="Consultando información…" data-process-confirmation="query" novalidate method="GET">
         <div class="row mb-3 align-items-end">
             {{-- Búsqueda unificada --}}
             <div class="col-md-5">
@@ -76,7 +77,7 @@
                 <button class="btn btn-primary">
                     <i class="fas fa-search me-1"></i>Buscar
                 </button>
-                <a href="{{ route('prestamos.index') }}" class="btn btn-secondary">
+                <a wire:navigate href="{{ route('prestamos.index') }}" class="btn btn-secondary"><i class="bi bi-eraser me-1" aria-hidden="true"></i> 
                     Limpiar
                 </a>
             </div>
@@ -89,7 +90,7 @@
                 <i class="bi bi-cash-coin me-2"></i>
                 Gestión de Préstamos
             </h5>
-            <a href="{{ route('prestamos.create') }}" class="btn btn-success">
+            <a wire:navigate href="{{ route('prestamos.create') }}" class="btn btn-success">
                 <i class="bi bi-plus-circle me-1"></i>Nuevo Préstamo
             </a>
         </div>
@@ -175,7 +176,7 @@
                                         </li>
                                         @if(!$prestamoCerrado && !$tieneCuotasPagadas && $prestamo->editable)
                                         <li>
-                                            <a class="dropdown-item" href="{{ route('prestamos.edit',$prestamo) }}">
+                                            <a wire:navigate class="dropdown-item" href="{{ route('prestamos.edit',$prestamo) }}">
                                                 <i class="bi bi-pencil-square me-2 text-warning"></i>
                                                 Editar préstamo
                                             </a>
@@ -193,7 +194,7 @@
                                         @endif
                                         @if($prestamo->editable)
                                         <li>
-                                            <form method="POST" action="{{ route('prestamos.bloquear-edicion', $prestamo) }}"
+<form data-process-busy="Actualizando operación…" data-process-confirmation="existing" novalidate method="POST" action="{{ route('prestamos.bloquear-edicion', $prestamo) }}"
                                                 data-confirm-title="Confirmar bloqueo de edición"
                                                 data-confirm-message="Se bloqueará la edición del préstamo N.º {{ $prestamo->nro_solicitud }}."
                                                 data-confirm-button="Bloquear edición">
@@ -208,7 +209,7 @@
                                         </li>
                                         @else
                                         <li>
-                                            <form method="POST" action="{{ route('prestamos.habilitar-edicion', $prestamo) }}"
+<form data-process-busy="Actualizando operación…" data-process-confirmation="existing" novalidate method="POST" action="{{ route('prestamos.habilitar-edicion', $prestamo) }}"
                                                 data-confirm-title="Confirmar habilitación de edición"
                                                 data-confirm-message="Se habilitará nuevamente la edición del préstamo N.º {{ $prestamo->nro_solicitud }}."
                                                 data-confirm-button="Habilitar edición">
@@ -224,7 +225,7 @@
                                         @endif
                                         <li>
                                             @if(!$prestamoCerrado && $prestamo->tipo?->id_tasa == 1)
-                                                <a class="dropdown-item" href="{{ route('prestamos.garantes', $prestamo) }}">
+                                                <a wire:navigate class="dropdown-item" href="{{ route('prestamos.garantes', $prestamo) }}">
                                                     <i class="bi bi-people me-2"></i>
                                                     Cambio de garantes
                                                 </a>
@@ -246,7 +247,7 @@
                                                     Registrar pago
                                                 </span>
                                             @else
-                                                <a href="{{ route('prestamos.pagos', $prestamo) }}" class="dropdown-item">
+                                                <a wire:navigate href="{{ route('prestamos.pagos', $prestamo) }}" class="dropdown-item">
                                                     <i class="bi bi-cash-coin me-2"></i>
                                                     Registrar pago
                                                 </a>
@@ -265,7 +266,7 @@
                                                     Amortización de capital
                                                 </span>
                                             @else
-                                                <a class="dropdown-item"
+                                                <a wire:navigate class="dropdown-item"
                                                     href="{{ route('prestamos.amortizacion-capital', $prestamo) }}">
                                                     <i class="bi bi-arrow-down-circle me-2 text-warning"></i>
                                                     Amortización de capital
@@ -274,7 +275,7 @@
                                         </li>
                                         <li>
                                             @if($puedeRefinanciar)
-                                                <a class="dropdown-item"
+                                                <a wire:navigate class="dropdown-item"
                                                     href="{{ route('prestamos.refinanciamiento', $prestamo) }}">
                                                     <i class="bi bi-arrow-repeat me-2 text-warning"></i>
                                                     Refinanciar
@@ -288,7 +289,7 @@
                                         </li>
                                         <li>
                                             @if($puedeReprogramar)
-                                                <a class="dropdown-item"
+                                                <a wire:navigate class="dropdown-item"
                                                     href="{{ route('prestamos.reprogramacion', $prestamo) }}">
                                                     <i class="bi bi-calendar2-range me-2 text-primary"></i>
                                                     Reprogramar préstamo
@@ -317,7 +318,8 @@
     <div id="contenedorDetallePrestamo"></div>
     @push('scripts')
 <script>
-document.addEventListener('click', async function (e) {
+(() => {
+document.body.addEventListener('click', async function (e) {
     const boton = e.target.closest('.btn-detalle');
     if (!boton) return;
     e.preventDefault();
@@ -345,7 +347,7 @@ modal.show();
     }
 });
 
-document.addEventListener('click', async function (e) {
+document.body.addEventListener('click', async function (e) {
     const boton = e.target.closest('.btn-reporte-pagos');
 
     if (!boton) return;
@@ -413,6 +415,8 @@ document.addEventListener('click', async function (e) {
         );
     }
 });
+
+})();
 </script>
     @endpush
 </x-app-layout>

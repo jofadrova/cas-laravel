@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-validation-errors />
     <x-slot name="header">
         Resumen del pago mensual · {{ $lote->periodo }}
     </x-slot>
@@ -126,7 +127,7 @@
             </div>
 
             <div class="card-body border-bottom">
-                <form method="GET" action="{{ route('procesamiento-mensual.lotes.archivos.prestamos.conciliacion.resumen', $lote) }}">
+<form data-process-busy="Consultando información…" data-process-confirmation="query" novalidate method="GET" action="{{ route('procesamiento-mensual.lotes.archivos.prestamos.conciliacion.resumen', $lote) }}">
                     @if(request('id_solicitud_pago'))
                         <input type="hidden" name="id_solicitud_pago" value="{{ request('id_solicitud_pago') }}">
                     @endif
@@ -260,7 +261,7 @@
             </div>
 
             <div class="card-body border-bottom">
-                <form method="GET" action="{{ route('procesamiento-mensual.lotes.archivos.prestamos.conciliacion.resumen', $lote) }}">
+<form data-process-busy="Consultando información…" data-process-confirmation="query" novalidate method="GET" action="{{ route('procesamiento-mensual.lotes.archivos.prestamos.conciliacion.resumen', $lote) }}">
                     @if(request('papeleta_pago'))
                         <input type="hidden" name="papeleta_pago" value="{{ request('papeleta_pago') }}">
                     @endif
@@ -270,7 +271,7 @@
                     <div class="row g-3 align-items-end">
                         <div class="col-md-9">
                             <label for="id_solicitud_pago" class="form-label fw-semibold">ID de solicitud</label>
-                            <input type="number" min="1" class="form-control" id="id_solicitud_pago"
+                            <input type="number" class="form-control" id="id_solicitud_pago"
                                 name="id_solicitud_pago" value="{{ request('id_solicitud_pago') }}"
                                 placeholder="Ingrese el ID exacto de la solicitud">
                         </div>

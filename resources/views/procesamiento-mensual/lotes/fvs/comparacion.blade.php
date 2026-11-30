@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-validation-errors />
     <x-slot name="header">Comparación FVS · {{ $lote->periodo }}</x-slot>
 
     <div class="container-fluid py-4">
@@ -51,7 +52,7 @@
                         Finalizar y agregar asiento contable
                     </button>
                 @endif
-                <a href="{{ route('procesamiento-mensual.lotes.fvs.index', $lote) }}" class="btn btn-outline-secondary">
+                <a wire:navigate href="{{ route('procesamiento-mensual.lotes.fvs.index', $lote) }}" class="btn btn-outline-secondary">
                     <i class="bi bi-arrow-left me-1"></i>
                     Volver a FVS
                 </a>
@@ -101,7 +102,7 @@
                 </div></div>
             </div>
             <div class="col-sm-6 col-xl">
-                <a href="{{ route('procesamiento-mensual.lotes.fvs.comparacion.index', ['lote' => $lote, 'estado' => 'VALIDO']) }}" class="text-decoration-none">
+                <a wire:navigate href="{{ route('procesamiento-mensual.lotes.fvs.comparacion.index', ['lote' => $lote, 'estado' => 'VALIDO']) }}" class="text-decoration-none">
                     <div class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body">
                         <div class="text-muted small">Descuentos válidos</div>
                         <div class="fs-4 fw-bold text-success">{{ number_format($resumen['validos']) }}</div>
@@ -110,7 +111,7 @@
                 </a>
             </div>
             <div class="col-sm-6 col-xl">
-                <a href="{{ route('procesamiento-mensual.lotes.fvs.comparacion.index', ['lote' => $lote, 'estado' => 'NO_ENCONTRADO']) }}" class="text-decoration-none">
+                <a wire:navigate href="{{ route('procesamiento-mensual.lotes.fvs.comparacion.index', ['lote' => $lote, 'estado' => 'NO_ENCONTRADO']) }}" class="text-decoration-none">
                     <div class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body">
                         <div class="text-muted small">Socios no encontrados</div>
                         <div class="fs-4 fw-bold text-danger">{{ number_format($resumen['no_encontrados']) }}</div>
@@ -128,7 +129,7 @@
 
         <div class="card border-0 shadow-sm rounded-4">
             <div class="card-header bg-white py-3">
-                <form method="GET" class="row g-2 align-items-end">
+<form data-process-busy="Consultando información…" data-process-confirmation="query" novalidate method="GET" class="row g-2 align-items-end">
                     <div class="col-md-3">
                         <label class="form-label">Resultado</label>
                         <select name="estado" class="form-select form-select-sm">
@@ -147,7 +148,7 @@
                     </div>
                     <div class="col-md-2 d-flex gap-2">
                         <button class="btn btn-primary btn-sm" type="submit"><i class="bi bi-search me-1"></i>Buscar</button>
-                        <a href="{{ route('procesamiento-mensual.lotes.fvs.comparacion.index', $lote) }}" class="btn btn-outline-secondary btn-sm">Limpiar</a>
+                        <a wire:navigate href="{{ route('procesamiento-mensual.lotes.fvs.comparacion.index', $lote) }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-eraser me-1" aria-hidden="true"></i> Limpiar</a>
                     </div>
                 </form>
             </div>
@@ -205,10 +206,10 @@
                     Se volverán a validar todos los registros FVS y se reemplazarán los resultados actuales.
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <form id="formRecompararFvs" method="POST" action="{{ route('procesamiento-mensual.lotes.fvs.comparacion.comparar', $lote) }}">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1" aria-hidden="true"></i> Cancelar</button>
+<form data-process-busy="Comparar FVS…" data-confirm-title="Comparar FVS" data-confirm-message="Se recalculará la comparación de FVS con los archivos incorporados al lote." novalidate id="formRecompararFvs" method="POST" action="{{ route('procesamiento-mensual.lotes.fvs.comparacion.comparar', $lote) }}">
                         @csrf
-                        <button class="btn btn-danger" type="submit">Confirmar</button>
+                        <button class="btn btn-danger" type="submit"><i class="bi bi-check-circle me-1" aria-hidden="true"></i> Confirmar</button>
                     </form>
                 </div>
             </div></div>
@@ -241,8 +242,8 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                        <form id="formFinalizarFvs" method="POST" action="{{ route('procesamiento-mensual.lotes.fvs.comparacion.finalizar', $lote) }}">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1" aria-hidden="true"></i> Cancelar</button>
+<form data-process-confirmation="custom" data-process-busy="Finalizar FVS…" novalidate id="formFinalizarFvs" method="POST" action="{{ route('procesamiento-mensual.lotes.fvs.comparacion.finalizar', $lote) }}">
                             @csrf
                             <button class="btn btn-danger" type="submit">
                                 <i class="bi bi-lock-fill me-1"></i>Confirmar finalización
@@ -264,7 +265,8 @@
 
     @push('scripts')
         <script>
-            document.getElementById('formRecompararFvs')?.addEventListener('submit', function () {
+(() => {
+document.getElementById('formRecompararFvs')?.addEventListener('submit', function () {
                 document.getElementById('overlayComparacionFvs').classList.remove('d-none');
                 document.getElementById('overlayComparacionFvs').classList.add('d-flex');
                 this.querySelector('button[type="submit"]').disabled = true;
@@ -277,6 +279,8 @@
                 overlay.classList.add('d-flex');
                 this.querySelector('button[type="submit"]').disabled = true;
             });
-        </script>
+        
+})();
+</script>
     @endpush
 </x-app-layout>

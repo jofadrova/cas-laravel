@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-validation-errors />
     <x-slot name="header">Lote de envío {{ $envio->codigo }}</x-slot>
 
     <div class="container-fluid py-4">
@@ -9,7 +10,7 @@
         <div class="card border-0 shadow-sm rounded-4">
             <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
                 <div><h5 class="mb-1">{{ $envio->codigo }}</h5><small class="text-muted">{{ $envio->periodo }}</small></div>
-                <a href="{{ route('procesamiento-mensual.envios-mensuales.index') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Volver</a>
+                <a wire:navigate href="{{ route('procesamiento-mensual.envios-mensuales.index') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Volver</a>
             </div>
             <div class="card-body p-4">
                 <div class="row g-4">
@@ -52,7 +53,7 @@
                                 @endif
                             </div>
                             @if(in_array($envio->estado, [\App\Models\EnvioMensual::ESTADO_BORRADOR, \App\Models\EnvioMensual::ESTADO_PREPARANDO, \App\Models\EnvioMensual::ESTADO_VALIDADO], true))
-                                <form
+<form data-process-busy="Generando archivo TXT…" data-process-confirmation="existing" novalidate
                                     method="POST"
                                     action="{{ route('procesamiento-mensual.envios-mensuales.prestamos.generar', $envio) }}"
                                     enctype="multipart/form-data"
@@ -71,7 +72,6 @@
                                         name="archivo_garantes"
                                         class="form-control form-control-sm mb-2 @error('archivo_garantes') is-invalid @enderror"
                                         accept=".xlsx,.xls"
-                                        required
                                     >
                                     <div class="form-text mb-2">Obligatorio en cada generación o regeneración del TXT.</div>
                                     <button type="submit" class="btn btn-primary w-100" @disabled($resumenPrestamos['cantidad'] === 0 || $resumenPrestamos['tipos_cambio_invalidos'] > 0 || $resumenPrestamos['datos_invalidos'] > 0)>
@@ -110,7 +110,7 @@
                     </div>
                 </div>
                 @if(in_array($envio->estado, [\App\Models\EnvioMensual::ESTADO_BORRADOR, \App\Models\EnvioMensual::ESTADO_PREPARANDO, \App\Models\EnvioMensual::ESTADO_VALIDADO], true))
-                    <form
+<form data-process-busy="Actualizando operación…" data-process-confirmation="existing" novalidate
                         method="POST"
                         action="{{ route('procesamiento-mensual.envios-mensuales.marcar-enviado', $envio) }}"
                         data-confirm-title="Confirmar envío mensual"
@@ -121,9 +121,9 @@
                         <button type="submit" class="btn btn-primary" @disabled(! $envio->archivoPrestamos || ! $envio->archivoGarantes)><i class="bi bi-send-check me-1"></i>Marcar como enviado</button>
                     </form>
                 @elseif($envio->estado === \App\Models\EnvioMensual::ESTADO_ENVIADO && ! $envio->loteMensual)
-                    <a href="{{ route('procesamiento-mensual.lotes.create', ['envio_mensual_id' => $envio->id]) }}" class="btn btn-success"><i class="bi bi-inbox-arrow-down me-1"></i>Registrar recepción</a>
+                    <a wire:navigate href="{{ route('procesamiento-mensual.lotes.create', ['envio_mensual_id' => $envio->id]) }}" class="btn btn-success"><i class="bi bi-inbox-arrow-down me-1"></i>Registrar recepción</a>
                 @elseif($envio->loteMensual)
-                    <a href="{{ route('procesamiento-mensual.lotes.show', $envio->loteMensual) }}" class="btn btn-outline-primary"><i class="bi bi-folder2-open me-1"></i>Abrir lote recibido y procesarlo</a>
+                    <a wire:navigate href="{{ route('procesamiento-mensual.lotes.show', $envio->loteMensual) }}" class="btn btn-outline-primary"><i class="bi bi-folder2-open me-1"></i>Abrir lote recibido y procesarlo</a>
                 @endif
             </div>
         </div>

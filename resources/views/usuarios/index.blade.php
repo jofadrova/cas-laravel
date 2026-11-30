@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-validation-errors />
     <x-slot name="header">Gestión de Usuarios</x-slot>
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show">
@@ -7,7 +8,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
-    <form method="GET">
+<form data-process-busy="Consultando información…" data-process-confirmation="query" novalidate method="GET">
         <div class="row mb-3 align-items-end">
             <div class="col-md-4">
                 <label class="form-label">Buscar</label>
@@ -32,7 +33,7 @@
                     <i class="fas fa-search me-1"></i>
                     Buscar
                 </button>
-                <a href="{{ route('usuarios.index') }}" class="btn btn-secondary">
+                <a wire:navigate href="{{ route('usuarios.index') }}" class="btn btn-secondary"><i class="bi bi-eraser me-1" aria-hidden="true"></i> 
                     Limpiar
                 </a>
             </div>
@@ -47,15 +48,15 @@
             <table class="table table-hover align-middle">
                 <thead class="table-light">
                     <tr>
-                        <th><a href="{{ $table->sortUrl('username') }}"class="text-decoration-none text-dark">
+                        <th><a wire:navigate href="{{ $table->sortUrl('username') }}"class="text-decoration-none text-dark">
                             Usuario
                             <i class="fas {{ $table->sortIcon('username') }}"></i></a>
                         </th>
-                       <th><a href="{{ $table->sortUrl('name') }}" class="text-decoration-none text-dark">
+                       <th><a wire:navigate href="{{ $table->sortUrl('name') }}" class="text-decoration-none text-dark">
                             Nombre
                             <i class="fas {{ $table->sortIcon('name') }}"></i></a>
                         </th>
-                        <th><a href="{{ $table->sortUrl('estado') }}" class="text-decoration-none text-dark">
+                        <th><a wire:navigate href="{{ $table->sortUrl('estado') }}" class="text-decoration-none text-dark">
                             Estado
                             <i class="fas {{ $table->sortIcon('estado') }}"></i></a>
                         </th>
@@ -126,7 +127,7 @@
 <div class="modal fade" id="modalUsuario" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
-            <form method="POST" action="{{ route('usuarios.store') }}">
+<form data-process-busy="Registrar usuario…" data-confirm-title="Registrar usuario" data-confirm-message="Se registrará un usuario con los datos y estado indicados." novalidate method="POST" action="{{ route('usuarios.store') }}">
                 @csrf
                 <div class="modal-header bg-success text-white">
                     <h5 class="modal-title">
@@ -138,7 +139,7 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Usuario</label>
-                            <input type="text" name="username" class="form-control" required value="{{ old('username') }}">
+                            <input type="text" name="username" class="form-control" value="{{ old('username') }}">
                             @error('username')
                             <div class="text-danger small mt-1">
                                 {{ $message }}
@@ -147,7 +148,7 @@
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Nombre Completo</label>
-                            <input type="text" name="name" class="form-control" required value="{{ old('name') }}">
+                            <input type="text" name="name" class="form-control" value="{{ old('name') }}">
                             @error('name')
                                 <div class="text-danger small mt-1">
                                     {{ $message }}
@@ -158,7 +159,7 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Correo</label>
-                            <input type="email" name="email" class="form-control" required value="{{ old('email') }}">
+                            <input type="email" name="email" class="form-control" value="{{ old('email') }}">
                             @error('email')
                             <div class="text-danger small mt-1">
                                 {{ $message }}
@@ -180,7 +181,7 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Contraseña</label>
-                            <input type="password" name="password" class="form-control" required>
+                            <input type="password" name="password" class="form-control">
                             @error('password')
                             <div class="text-danger small mt-1">
                                 {{ $message }}
@@ -189,14 +190,14 @@
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Confirmar Contraseña</label>
-                            <input type="password" name="password_confirmation" class="form-control" required>
+                            <input type="password" name="password_confirmation" class="form-control">
                             <div id="mensajePassword" class="text-danger small mt-1"></div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"> Cancelar</button>
-                    <button type="submit" id="btnGuardarUsuario" class="btn btn-success"> Guardar</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1" aria-hidden="true"></i>  Cancelar</button>
+                    <button type="submit" id="btnGuardarUsuario" class="btn btn-success"><i class="bi bi-save me-1" aria-hidden="true"></i>  Guardar</button>
                 </div>
             </form>
         </div>
@@ -206,7 +207,7 @@
 <div class="modal fade" id="modalEditarUsuario" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
-            <form method="POST" id="formEditarUsuario">
+<form data-process-busy="Actualizar usuario…" data-confirm-title="Actualizar usuario" data-confirm-message="Se actualizarán los datos y el estado del usuario seleccionado." novalidate method="POST" id="formEditarUsuario">
                 @csrf
                 @method('PUT')
                 <div class="modal-header bg-warning">
@@ -223,14 +224,14 @@
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Nombre Completo</label>
-                            <input type="text" name="name" id="edit_name" class="form-control" required>
+                            <input type="text" name="name" id="edit_name" class="form-control">
                         </div>
                     </div>
 
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Correo</label>
-                            <input type="email" name="email" id="edit_email" class="form-control" required>
+                            <input type="email" name="email" id="edit_email" class="form-control">
                         </div>
 
                         <div class="col-md-6 mb-3">
@@ -243,8 +244,8 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-primary"> Actualizar </button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1" aria-hidden="true"></i> Cancelar</button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>  Actualizar </button>
                 </div>
             </form>
         </div>
@@ -253,7 +254,7 @@
 <div class="modal fade" id="modalEstadoUsuario" tabindex="-1" data-bs-backdrop="static">
     <div class="modal-dialog">
         <div class="modal-content">
-            <form method="POST" id="formEstadoUsuario">
+<form data-process-busy="Actualizando estado del usuario…" data-process-confirmation="custom" novalidate method="POST" id="formEstadoUsuario">
                 @csrf
                 @method('PATCH')
                 <div class="modal-header bg-danger text-white">
@@ -267,8 +268,8 @@
                     <input type="hidden" name="estado" id="nuevoEstado">
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-danger">Confirmar</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1" aria-hidden="true"></i> Cancelar</button>
+                    <button type="submit" class="btn btn-danger"><i class="bi bi-check-circle me-1" aria-hidden="true"></i> Confirmar</button>
                 </div>
             </form>
         </div>
@@ -278,7 +279,7 @@
 <div class="modal fade" id="modalPassword" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
     <div class="modal-dialog">
         <div class="modal-content">
-            <form method="POST" id="formPassword">
+<form data-process-busy="Actualizar contraseña…" data-confirm-title="Actualizar contraseña" data-confirm-message="Se reemplazará la contraseña del usuario seleccionado." novalidate method="POST" id="formPassword">
                 <input type="hidden" id="password_user_id" value="{{ session('reset_password_user.id') }}">
                 @csrf
                 @method('PATCH')
@@ -300,28 +301,28 @@
                         <label class="form-label">
                             Nueva Contraseña
                         </label>
-                        <input type="password" name="password" id="password" class="form-control" required>
+                        <input type="password" name="password" id="password" class="form-control">
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label">
                             Confirmar Contraseña
                         </label>
-                        <input type="password" name="password_confirmation" id="password_confirmation" class="form-control" required>
+                        <input type="password" name="password_confirmation" id="password_confirmation" class="form-control">
                         <div id="mensajePasswordReset" class="small mt-1"></div>
+                        @foreach($errors->resetPassword->all() as $mensaje)
+                            <div class="text-danger small" role="alert">{{ $mensaje }}</div>
+                        @endforeach
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"> Cancelar</button>
-                    <button type="submit" id="btnGuardarPassword" class="btn btn-info"> Actualizar </button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1" aria-hidden="true"></i>  Cancelar</button>
+                    <button type="submit" id="btnGuardarPassword" class="btn btn-info"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>  Actualizar </button>
                 </div>
             </form>
         </div>
     </div>
 </div>
-@if ($errors->any())
-<input type="hidden" id="abrirModalUsuario">
-@endif
 @if ($errors->resetPassword->any())
     <input type="hidden" id="abrirModalPassword">
 @endif

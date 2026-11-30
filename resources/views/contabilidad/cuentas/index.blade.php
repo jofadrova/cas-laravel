@@ -1,17 +1,9 @@
 <x-app-layout>
     <x-slot name="header">Nomenclatura de cuentas</x-slot>
 
-    @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show">
-            <i class="bi bi-check-circle me-2"></i>{{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    @endif
-    @if($errors->any())
-        <div class="alert alert-danger"><i class="bi bi-exclamation-triangle me-2"></i>{{ $errors->first() }}</div>
-    @endif
+    @include('contabilidad.gestiones.mensajes')
 
-    <form method="GET" class="row mb-3 align-items-end g-3">
+    <form data-conta-form data-conta-busy="Consultando información…" novalidate method="GET" class="row mb-3 align-items-end g-3">
         <div class="col-md-4">
             <label class="form-label" for="buscar">Buscar</label>
             <input class="form-control" id="buscar" name="buscar" value="{{ request('buscar') }}" placeholder="Código o nombre de cuenta">
@@ -35,7 +27,7 @@
         </div>
         <div class="col-md-3 d-flex gap-2">
             <button class="btn btn-primary"><i class="bi bi-search me-1"></i>Buscar</button>
-            <a class="btn btn-secondary" href="{{ route('contabilidad.cuentas.index') }}">Limpiar</a>
+            <a wire:navigate class="btn btn-secondary" href="{{ route('contabilidad.cuentas.index') }}"><i class="bi bi-eraser me-1" aria-hidden="true"></i> Limpiar</a>
         </div>
     </form>
 
@@ -45,7 +37,7 @@
                 <h5 class="mb-0">Plan de cuentas</h5>
                 <small class="text-muted">Estructura jerárquica y cuentas habilitadas para movimiento</small>
             </div>
-            <a class="btn btn-success" href="{{ route('contabilidad.cuentas.create') }}"><i class="bi bi-plus-circle me-1"></i>Nueva cuenta</a>
+            <a wire:navigate class="btn btn-success" href="{{ route('contabilidad.cuentas.create') }}"><i class="bi bi-plus-circle me-1"></i>Nueva cuenta</a>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
@@ -68,8 +60,8 @@
                             <td><span class="badge {{ $cuenta->acepta_movimientos ? 'bg-primary' : 'bg-secondary' }}">{{ $cuenta->acepta_movimientos ? 'Movimiento' : 'Agrupadora' }}</span></td>
                             <td><span class="badge {{ $cuenta->estado ? 'bg-success' : 'bg-danger' }}">{{ $cuenta->estado ? 'ACTIVO' : 'INACTIVO' }}</span></td>
                             <td class="text-center text-nowrap">
-                                <a class="btn btn-warning btn-sm" href="{{ route('contabilidad.cuentas.edit', $cuenta) }}" title="Editar"><i class="bi bi-pencil"></i></a>
-                                <form class="d-inline" method="POST" action="{{ route('contabilidad.cuentas.estado', $cuenta) }}" onsubmit="return confirm('¿Confirma el cambio de estado de esta cuenta?')">
+                                <a wire:navigate class="btn btn-warning btn-sm" href="{{ route('contabilidad.cuentas.edit', $cuenta) }}" title="Editar"><i class="bi bi-pencil"></i></a>
+                                <form data-conta-form data-conta-busy="Actualizando estado…" data-conta-confirm="¿Cambiar el estado de esta cuenta contable? Su disponibilidad para nuevos movimientos dependerá del estado seleccionado." novalidate class="d-inline" method="POST" action="{{ route('contabilidad.cuentas.estado', $cuenta) }}">
                                     @csrf @method('PATCH')
                                     <input type="hidden" name="estado" value="{{ $cuenta->estado ? 0 : 1 }}">
                                     <button class="btn btn-{{ $cuenta->estado ? 'danger' : 'success' }} btn-sm" title="{{ $cuenta->estado ? 'Inactivar' : 'Activar' }}"><i class="bi bi-{{ $cuenta->estado ? 'lock' : 'unlock' }}"></i></button>

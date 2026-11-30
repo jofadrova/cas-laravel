@@ -1,7 +1,8 @@
 <x-app-layout>
+    <x-validation-errors />
     <x-slot name="header">Cambio de Garantes</x-slot>
     <div class="container-fluid">
-        <form method="POST" id="frmGarantes" action="{{ route('prestamos.garantes.update',$prestamo) }}">
+<form data-process-busy="Actualizando garantes…" data-process-confirmation="custom" novalidate method="POST" id="frmGarantes" action="{{ route('prestamos.garantes.update',$prestamo) }}">
             @csrf
             @method('PATCH')
             <div class="card shadow-sm mb-4">
@@ -77,7 +78,7 @@
                         <label class="form-label fw-bold">Garante actual 1</label>
                         <div class="border rounded p-3 bg-light position-relative">
                             <div class="form-check position-absolute top-0 end-0 mt-3 me-3">
-                                <input class="form-check-input" type="checkbox" id="chkGarante1">
+                                <input class="form-check-input" type="checkbox" id="chkGarante1" name="cambiar_garante1" value="1" @checked(old('cambiar_garante1'))>
                                 <label class="form-check-label" for="chkGarante1"> Cambiar</label>
                             </div>
                             <div class="small text-muted">Nombre</div>
@@ -96,7 +97,7 @@
                         <label class="form-label fw-bold">Garante actual 2</label>
                         <div class="border rounded p-3 bg-light position-relative">
                             <div class="form-check position-absolute top-0 end-0 mt-3 me-3">
-                                <input class="form-check-input"  type="checkbox" id="chkGarante2"> 
+                                <input class="form-check-input" type="checkbox" id="chkGarante2" name="cambiar_garante2" value="1" @checked(old('cambiar_garante2'))>
                                 <label class="form-check-label" for="chkGarante2"> Cambiar </label>
                             </div>
                             <div class="small text-muted">Nombre</div>
@@ -131,14 +132,14 @@
                 <div class="row g-3 mt-2">
                     <div class="col-12">
                         <label class="form-label">Justificación del cambio</label>
-                        <textarea style="resize:none" id="observaciones" name="observaciones" rows="3" maxlength="500" class="form-control"
+                        <textarea style="resize:none" id="observaciones" name="observaciones" rows="3" class="form-control"
                             placeholder="Describa el motivo del cambio de garantes...">{{ old('observaciones') }}</textarea>
                     </div>
                 </div>
             </div>  
         </div> 
         <div class="mt-4 d-flex justify-content-end gap-2">
-            <a href="{{ route('prestamos.index') }}" class="btn btn-secondary">
+            <a wire:navigate href="{{ route('prestamos.index') }}" class="btn btn-secondary"><i class="bi bi-x-lg me-1" aria-hidden="true"></i> 
                 Cancelar
             </a>
             <button class="btn btn-success" id="btnGuardarGarantes">
@@ -201,33 +202,5 @@
     <input type="hidden" id="garante1Original" value="{{ $prestamo->id_garante1 }}">
     <input type="hidden" id="garante2Original" value="{{ $prestamo->id_garante2 }}">
     <input type="hidden" id="idSocio" value="{{ $prestamo->ide_per }}">
-</div>
-<div class="modal fade" id="modalValidacion" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-
-            <div class="modal-header bg-danger text-white">
-                <h5 class="modal-title">
-                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                    Validación
-                </h5>
-                <button type="button"
-                        class="btn-close btn-close-white"
-                        data-bs-dismiss="modal"></button>
-            </div>
-
-            <div class="modal-body">
-                <p id="mensajeValidacion" class="mb-0"></p>
-            </div>
-
-            <div class="modal-footer">
-                <button class="btn btn-secondary"
-                        data-bs-dismiss="modal">
-                    Aceptar
-                </button>
-            </div>
-
-        </div>
-    </div>
 </div>
 </x-app-layout>
