@@ -1,5 +1,5 @@
 @php
-    $seguridadActiva = request()->routeIs('usuarios.*', 'roles.*', 'permisos.*');
+    $configuracionActiva = request()->routeIs('usuarios.*', 'roles.*', 'permisos.*', 'correspondencia.admin.audit*', 'correspondencia.admin.settings*', 'correspondencia.admin.institutions.*', 'correspondencia.admin.organization', 'correspondencia.admin.offices.*', 'correspondencia.admin.document-types.*');
     $sociosActiva = request()->routeIs('socios.*');
     $prestamosActiva = request()->routeIs('prestamos.*');
     $procesamientoActivo = request()->routeIs('procesamiento-mensual.*');
@@ -26,14 +26,14 @@
         </li>
 
         <li class="nav-item mt-2">
-            <button class="nav-link sidebar-section-toggle text-white w-100 {{ $seguridadActiva ? 'active-section' : 'collapsed' }}"
-                type="button" data-bs-toggle="collapse" data-bs-target="#sidebarSeguridad"
-                aria-expanded="{{ $seguridadActiva ? 'true' : 'false' }}" aria-controls="sidebarSeguridad">
-                <i class="bi bi-shield-lock me-2"></i>
-                <span><strong>Seguridad</strong></span>
+            <button class="nav-link sidebar-section-toggle text-white w-100 {{ $configuracionActiva ? 'active-section' : 'collapsed' }}"
+                type="button" data-bs-toggle="collapse" data-bs-target="#sidebarConfiguracion"
+                aria-expanded="{{ $configuracionActiva ? 'true' : 'false' }}" aria-controls="sidebarConfiguracion">
+                <i class="bi bi-gear me-2"></i>
+                <span><strong>Configuración</strong></span>
                 <i class="bi bi-chevron-down sidebar-section-chevron ms-auto"></i>
             </button>
-            <div id="sidebarSeguridad" class="collapse {{ $seguridadActiva ? 'show' : '' }}">
+            <div id="sidebarConfiguracion" class="collapse {{ $configuracionActiva ? 'show' : '' }}">
                 <ul class="nav flex-column sidebar-submenu">
                     @can('usuarios.ver')
                         <li class="nav-item">
@@ -43,6 +43,22 @@
                             </a>
                         </li>
                     @endcan
+                    @canany(['correspondencia.administrar', 'correspondencia.admin.access'])
+                        @php
+                            $correspondenciaConfiguracionRuta = 'correspondencia.admin.audit';
+                            foreach (['document-types.manage' => 'document-types.index', 'offices.manage' => 'organization', 'institutions.manage' => 'institutions.index'] as $permiso => $destino) {
+                                if (auth()->user()->canAny(['correspondencia.administrar', 'correspondencia.'.$permiso])) {
+                                    $correspondenciaConfiguracionRuta = 'correspondencia.admin.'.$destino;
+                                    break;
+                                }
+                            }
+                        @endphp
+                        <li class="nav-item">
+                            <a href="{{ route($correspondenciaConfiguracionRuta) }}" class="nav-link text-white {{ request()->routeIs('correspondencia.admin.*') ? 'active-menu' : '' }}">
+                                <i class="bi bi-envelope-paper me-2" aria-hidden="true"></i><span>Correspondencia</span>
+                            </a>
+                        </li>
+                    @endcanany
                     @can('roles.ver')
                         <li class="nav-item">
                             <a wire:navigate href="{{ route('roles.index') }}"
@@ -199,5 +215,6 @@
                 </ul>
             </div>
         </li>
+        <li class="nav-item mt-2"><a href="{{ route('correspondencia.documents.index') }}" class="nav-link text-white {{ request()->routeIs('correspondencia.*') && !request()->routeIs('correspondencia.admin.*') ? 'active-menu' : '' }}"><i class="bi bi-envelope-paper me-2"></i><span><strong>Correspondencia</strong></span></a></li>
     </ul>
 </div>

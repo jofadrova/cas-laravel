@@ -7,6 +7,27 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Correspondencia CICE integrada en SCAS
+
+El submódulo se abre desde **Correspondencia** en el menú de SCAS. Conserva documentos y CITE, elaboración y plantillas DOCX, hojas de ruta NUR/NURI con QR verificable, derivaciones oficiales y copias, recepción, atención, respuestas, conclusión, ventanilla, archivo, respaldos digitales, búsqueda, reportes, organización y configuración, con los roles y permisos centrales de SCAS.
+
+La instalación comienza sin históricos. Para instalar en otro entorno SCAS existente:
+
+```sh
+php artisan migrate --path=database/migrations/2026_11_30_000000_integrate_correspondencia.php
+php artisan migrate --path=database/migrations/2026_11_30_010000_unify_correspondencia_permissions.php
+```
+
+Las tablas e índices del módulo usan el prefijo `cice_` en la misma base de datos. Sus rutas usan `/correspondencia` y sus archivos se almacenan bajo `correspondencia/` en los discos existentes. No modifica préstamos, pagos, asientos ni permisos financieros. Los permisos `correspondencia.*` se administran desde **Configuración → Roles** y se asignan a los roles existentes; no hay roles propios del submódulo. No requiere nuevas dependencias ni reconstruir los recursos de Vite.
+
+Un usuario SCAS activo con rol `Administrador` obtiene su perfil administrativo documental al ingresar por primera vez. Después debe configurar institución, oficinas, tipos documentales y plantillas. En **Configuración → Usuarios → Correspondencia**, se configura la correspondencia de la cuenta SCAS existente y se le asignan oficina, cargo y tipos documentales permitidos; hereda los roles de su cuenta SCAS. Los perfiles desactivados o eliminados no se reactivan automáticamente. Las contraseñas y el acceso general se administran exclusivamente desde SCAS; los administradores documentales no pueden restablecer contraseñas financieras.
+
+Pruebas del módulo (SQLite en memoria, sin utilizar la base operativa):
+
+```sh
+php artisan test tests/Feature/Correspondencia tests/Unit/Correspondencia
+```
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

@@ -1,0 +1,2 @@
+<a class="org-node {{ $office->active ? '' : 'org-node-inactive' }}" href="{{ route('correspondencia.admin.offices.show', [$institution, $office]) }}"><span>{{ $office->acronym ?: $office->document_code }}</span><strong>{{ $office->name }}</strong><small>{{ $office->parent_id ? 'Dependencia' : 'Cabeza institucional' }}</small></a>
+@if($office->treeChildren->isNotEmpty())<ul>@foreach($office->treeChildren as $child)<li>@include('correspondencia.admin.offices._chart_node', ['office' => $child])</li>@endforeach</ul>@endif

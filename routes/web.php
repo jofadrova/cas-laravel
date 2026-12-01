@@ -406,3 +406,10 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
+
+Route::prefix('correspondencia')->name('correspondencia.')->group(base_path('routes/correspondencia.php'));
+
+Route::middleware(['auth', 'permission:usuarios.ver', 'permission:correspondencia.administrar|correspondencia.users.manage'])->group(function () {
+    Route::get('usuarios/{usuario}/correspondencia', [\App\Http\Controllers\UsuarioCorrespondenciaController::class, 'edit'])->name('usuarios.correspondencia.edit');
+    Route::put('usuarios/{usuario}/correspondencia', [\App\Http\Controllers\UsuarioCorrespondenciaController::class, 'update'])->name('usuarios.correspondencia.update');
+});

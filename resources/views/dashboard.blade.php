@@ -1,5 +1,5 @@
 <x-app-layout>
-    <x-slot name="header"><h2 class="font-semibold text-xl text-white leading-tight">Datos financieros</h2></x-slot>
+    <x-slot name="header"><h2 class="font-semibold text-xl text-white leading-tight">Dashboard</h2></x-slot>
     <div class="row g-4 mb-4">
     <!-- USD -->
     <div class="col-md-6 col-xl-3">
@@ -116,6 +116,7 @@
     </div>
 </div>
 </div>
+@include('dashboard.correspondencia')
 </x-app-layout>
 <script>
 (() => {

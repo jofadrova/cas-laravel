@@ -16,7 +16,17 @@ class ProfileController extends Controller
      */
     public function edit(Request $request): View
     {
+        $perfilCorrespondencia = null;
+        $destinatarios = collect();
+        if (\Illuminate\Support\Facades\Schema::connection('correspondencia')->hasTable('users')) {
+            $perfilCorrespondencia = \App\Correspondencia\Models\User::where('scas_user_id', $request->user()->id)->where('active', true)->with(['office.institution', 'frequentRecipients.office'])->first();
+            if ($perfilCorrespondencia) {
+                $destinatarios = \App\Correspondencia\Models\User::where('active', true)->documentaryWorkers()->whereKeyNot($perfilCorrespondencia->id)->whereNotIn('id', $perfilCorrespondencia->frequentRecipients->pluck('id'))->with('office')->orderBy('name')->get();
+            }
+        }
         return view('profile.edit', [
+            'perfilCorrespondencia' => $perfilCorrespondencia,
+            'destinatarios' => $destinatarios,
             'user' => $request->user(),
         ]);
     }
@@ -44,6 +54,9 @@ class ProfileController extends Controller
     {
         $request->validateWithBag('userDeletion', [
             'password' => ['required', 'current_password'],
+        ], [
+            'password.required' => 'Ingresa tu contraseña para confirmar la eliminación.',
+            'password.current_password' => 'La contraseña no es correcta.',
         ]);
 
         $user = $request->user();

@@ -1,0 +1,13 @@
+@extends('correspondencia.layouts.app')
+@section('title', $institution->name)
+@section('content')
+    <section class="page-heading"><div><p class="eyebrow">Administración / Instituciones</p><h1>{{ $institution->name }}</h1><p>{{ $institution->full_acronym ?: 'Sin sigla' }} · Código {{ $institution->route_code }}</p></div><div class="heading-actions"><a href="{{ route('correspondencia.admin.offices.index', $institution) }}">Ver oficinas</a><a class="primary-action" href="{{ route('correspondencia.admin.institutions.edit', $institution) }}">Editar institución</a></div></section>
+    <section class="detail-grid">
+        <article class="panel profile-card">
+            <div class="institution-identity">@if($institution->logo_path)<img src="{{ Storage::url($institution->logo_path) }}" alt="Logo de {{ $institution->name }}">@else<span>{{ mb_strtoupper(mb_substr($institution->name, 0, 2)) }}</span>@endif<div><h2>{{ $institution->full_acronym ?: $institution->name }}</h2><p>Institución documental</p></div></div>
+            <dl class="detail-list"><div><dt>Código de ruta</dt><dd><span class="route-code">{{ $institution->route_code }}</span></dd></div><div><dt>Dirección</dt><dd>{{ $institution->address ?: 'No registrada' }}</dd></div><div><dt>Teléfonos</dt><dd>{{ $institution->phones ?: 'No registrados' }}</dd></div><div><dt>Estado</dt><dd><span class="status-pill {{ $institution->active ? 'status-active' : 'status-inactive' }}">{{ $institution->active ? 'Activa' : 'Inactiva' }}</span></dd></div><div><dt>Creada</dt><dd>{{ $institution->created_at->format('d/m/Y H:i') }}</dd></div></dl>
+            <form novalidate class="danger-zone" method="POST" action="{{ route('correspondencia.admin.institutions.destroy', $institution) }}" onsubmit="return confirm('¿Eliminar esta institución? Dejará de estar disponible para nuevos documentos.')" data-process-busy="Guardando…" data-process-confirmation="custom">@csrf @method('DELETE')<div><strong>Eliminar institución</strong><small>Se aplicará una baja lógica y se conservará su trazabilidad.</small></div><button type="submit"><i class="bi bi-trash me-1" aria-hidden="true"></i>Eliminar</button></form>
+        </article>
+        <article class="panel"><div class="panel-header"><div><p class="eyebrow">Estructura organizacional</p><h2>Oficinas y dependencias</h2></div></div><p class="empty-state">Registra la cabeza institucional y todas sus dependencias para construir el organigrama y preparar la distribución documental.</p><a class="text-action" href="{{ route('correspondencia.admin.offices.index', $institution) }}">Administrar estructura →</a></article>
+    </section>
+@endsection

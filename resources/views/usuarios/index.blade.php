@@ -84,6 +84,9 @@
                                 @endif
                             </td>
                             <td class="text-center">
+                                @canany(['correspondencia.administrar', 'correspondencia.users.manage'])
+                                <a class="btn btn-sm btn-success me-1" href="{{ route('usuarios.correspondencia.edit', $usuario) }}" title="Configurar correspondencia" aria-label="Configurar correspondencia"><i class="fa-solid fa-envelope" aria-hidden="true"></i></a>
+                                @endcanany
                                 <!-- Editar -->
                                 <button class="btn btn-sm btn-warning me-1 btnEditarUsuario"
                                     data-id="{{ $usuario->id }}"
